@@ -1,0 +1,167 @@
+---
+import { pt } from '../../i18n/pt';
+const t = pt.prototipo;
+const b = t.blueprint;
+const partNo = Object.fromEntries(b.parts.map((p, i) => [p.id, i + 1]));
+const kindOf = Object.fromEntries(b.parts.map((p) => [p.id, p.kind]));
+// pods: [x, y, side]
+const pods: [number, number, number][] = [[175, 168, -1], [225, 228, 1], [175, 288, -1], [225, 348, 1]];
+---
+<section class="proto" id="prototipo" data-tone="light" aria-labelledby="proto-title">
+  <div class="container">
+    <header class="proto__head">
+      <p class="mono eyebrow" data-reveal>{t.eyebrow}</p>
+      <h2 class="display proto__title" id="proto-title" data-split>{t.title}</h2>
+      <p class="lead proto__lead" data-reveal>{t.lead}</p>
+    </header>
+
+    <aside class="honest" data-reveal>
+      <span class="mono honest__label">{t.honesty.label}</span>
+      <p>{t.honesty.text}</p>
+    </aside>
+
+    <div class="bp" data-bp data-reveal>
+      <div class="bp__copy">
+        <h3 class="display bp__title">{b.title}</h3>
+        <p>{b.text}</p>
+        <div class="bp__toggle" role="group" aria-label="Destacar peças por material">
+          <button type="button" class="chip chip--rec" data-kind="rec" aria-pressed="false"><i></i>{b.toggleA}</button>
+          <button type="button" class="chip chip--cert" data-kind="cert" aria-pressed="false"><i></i>{b.toggleB}</button>
+        </div>
+        <ol class="bp__parts">
+          {b.parts.map((p, i) => (
+            <li data-part-item={p.id} data-k={p.kind}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{p.label}<i class={`k k--${p.kind}`}>{p.kind === 'rec' ? 'reciclado' : 'certificado'}</i></li>
+          ))}
+        </ol>
+        <p class="mono bp__note">{b.note}</p>
+      </div>
+
+      <figure class="bp__draw" aria-label="Desenho técnico conceitual da Torre Rebrotar">
+        <svg viewBox="0 0 400 560" role="img" aria-labelledby="bp-svg-title">
+          <title id="bp-svg-title">Desenho técnico da Torre Rebrotar: reservatório, coluna com vasos de rede, estrutura e tampa, indicando quais peças usam plástico reciclado e quais usam material certificado.</title>
+          <defs>
+            <pattern id="hatch-rec" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#FF6A3D" fill-opacity=".18"/><line x1="0" y1="0" x2="0" y2="6" stroke="#FF6A3D" stroke-width="2.2"/></pattern>
+            <pattern id="layers" width="8" height="5" patternUnits="userSpaceOnUse"><rect width="8" height="5" fill="#3EA6B4" fill-opacity=".14"/><line x1="0" y1="4.5" x2="8" y2="4.5" stroke="#3EA6B4" stroke-opacity=".7" stroke-width="1"/></pattern>
+          </defs>
+          <!-- grid -->
+          <g class="bp__grid">{Array.from({ length: 21 }, (_, i) => <line x1={i * 20} y1="0" x2={i * 20} y2="560" />)}{Array.from({ length: 29 }, (_, i) => <line x1="0" y1={i * 20} x2="400" y2={i * 20} />)}</g>
+
+          <g class="part" data-part="estrutura" data-k={kindOf.estrutura}>
+            <rect x="113" y="150" width="7" height="278" rx="3" /><rect x="280" y="150" width="7" height="278" rx="3" />
+            <rect x="113" y="210" width="174" height="5" rx="2.5" /><rect x="113" y="330" width="174" height="5" rx="2.5" />
+          </g>
+          <g class="part" data-part="modulos" data-k={kindOf.modulos}><rect x="175" y="120" width="50" height="306" rx="6" /></g>
+          <g class="part" data-part="vasos" data-k={kindOf.vasos}>
+            {pods.map(([x, y, s]) => <path d={s < 0 ? `M${x} ${y}l-34 -22l-8 14l34 26z` : `M${x} ${y}l34 -22l8 14l-34 26z`} />)}
+          </g>
+          <g class="part" data-part="topo" data-k={kindOf.topo}><rect x="166" y="94" width="68" height="26" rx="7" /><rect x="192" y="80" width="16" height="16" rx="3" /></g>
+          <g class="part" data-part="base" data-k={kindOf.base}><rect x="98" y="426" width="204" height="18" rx="5" /></g>
+          <g class="part" data-part="reservatorio" data-k={kindOf.reservatorio}><rect x="110" y="444" width="180" height="96" rx="10" /></g>
+
+          <!-- water path -->
+          <path class="bp__water" d="M200 520V100" />
+
+          <!-- callouts -->
+          {([['topo', 234, 100, 330, 70], ['modulos', 225, 270, 340, 270], ['vasos', 141, 150, 52, 120], ['estrutura', 113, 380, 46, 380], ['base', 302, 434, 352, 420], ['reservatorio', 290, 500, 352, 500]] as [string, number, number, number, number][]).map(([id, x1, y1, x2, y2]) => (
+            <g class="callout" data-callout={id}>
+              <polyline points={`${x1},${y1} ${x2},${y2}`} />
+              <circle cx={x2} cy={y2} r="10" /><text x={x2} y={y2 + 3.5}>{partNo[id]}</text>
+            </g>
+          ))}
+          <text class="bp__label" x="12" y="548">TORRE REBROTAR · CONCEITO · v0</text>
+        </svg>
+      </figure>
+    </div>
+
+    <div class="measure">
+      <h3 class="display measure__title" data-reveal>{t.measure.title}</h3>
+      <ul class="measure__grid">
+        {t.measure.items.map((m) => (
+          <li data-reveal>
+            <span class="measure__num display" aria-hidden="true">—</span>
+            <b>{m.k}</b>
+            <p>{m.v}</p>
+            <span class="mono measure__empty">{t.measure.empty}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  const bp = document.querySelector<HTMLElement>('[data-bp]')!;
+  const chips = bp.querySelectorAll<HTMLButtonElement>('[data-kind]');
+  const setFocus = (kind: string | null) => {
+    bp.dataset.focus = kind ?? '';
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.kind === kind)));
+  };
+  chips.forEach((c) => c.addEventListener('click', () => setFocus(bp.dataset.focus === c.dataset.kind ? null : c.dataset.kind!)));
+
+  // hover a part name → highlight it in the drawing
+  bp.querySelectorAll<HTMLElement>('[data-part-item]').forEach((li) => {
+    const id = li.dataset.partItem!;
+    const on = () => bp.querySelectorAll(`[data-part="${id}"], [data-callout="${id}"]`).forEach((e) => e.classList.add('is-hot'));
+    const off = () => bp.querySelectorAll('.is-hot').forEach((e) => e.classList.remove('is-hot'));
+    li.addEventListener('pointerenter', on); li.addEventListener('pointerleave', off);
+  });
+</script>
+
+<style>
+  .proto { padding: var(--section) 0; background: var(--papel); }
+  .eyebrow { color: var(--solar-ink); }
+  .proto__head { display: grid; gap: 1.25rem; }
+  .proto__title { font-size: var(--t-h1); max-width: 12ch; }
+  .proto__lead { max-width: 52ch; opacity: .82; }
+
+  .honest { margin: 3rem 0 4rem; display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center; padding: 1.5rem 1.75rem; border-radius: var(--r-l); background: var(--papel-2); border: 1px dashed var(--papel-3); }
+  .honest__label { color: var(--solar-ink); align-self: start; padding-top: .25rem; }
+  .honest p { font-size: .98rem; max-width: 70ch; }
+  @media (max-width: 860px) { .honest { grid-template-columns: 1fr; gap: .8rem; } }
+
+  .bp { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; background: var(--floresta); color: var(--papel); border-radius: calc(var(--r-l) + 8px); padding: clamp(1.75rem, 4vw, 3.5rem); }
+  @media (max-width: 900px) { .bp { grid-template-columns: 1fr; } }
+  .bp__title { font-size: var(--t-h3); }
+  .bp__copy > p { margin-top: .9rem; opacity: .8; }
+  .bp__toggle { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.6rem 0; }
+  .chip { display: inline-flex; align-items: center; gap: .6rem; padding: .6em 1em; border-radius: var(--r-pill); box-shadow: inset 0 0 0 1.5px var(--floresta-3); font-size: .9rem; font-weight: 500; transition: background .3s, box-shadow .3s; }
+  .chip i { width: 14px; height: 14px; border-radius: 4px; }
+  .chip--rec i { background: repeating-linear-gradient(45deg, var(--solar) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1.5px var(--solar); }
+  .chip--cert i { background: repeating-linear-gradient(to bottom, var(--agua) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1.5px var(--agua); }
+  .chip[aria-pressed='true'] { background: var(--floresta-2); box-shadow: inset 0 0 0 1.5px var(--broto); }
+  .bp__parts { list-style: none; padding: 0; border-top: 1px solid var(--floresta-3); }
+  .bp__parts li { display: grid; grid-template-columns: 2.4rem 1fr auto; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--floresta-3); font-size: .95rem; transition: opacity .3s, padding .3s; cursor: default; }
+  .bp__parts li:hover { padding-left: .4rem; }
+  .bp__parts .mono { color: var(--sol); font-size: .7rem; }
+  .k { font-style: normal; font-family: var(--font-mono); font-size: .62rem; text-transform: uppercase; letter-spacing: .1em; padding: .3em .6em; border-radius: 99px; }
+  .k--rec { color: var(--solar); box-shadow: inset 0 0 0 1px var(--solar); }
+  .k--cert { color: var(--agua); box-shadow: inset 0 0 0 1px var(--agua); }
+  .bp[data-focus='rec'] .bp__parts li[data-k='cert'], .bp[data-focus='cert'] .bp__parts li[data-k='rec'] { opacity: .35; }
+  .bp__note { margin-top: 1.2rem; font-size: .66rem; opacity: .55; }
+
+  .bp__draw svg { width: 100%; height: auto; }
+  .bp__grid line { stroke: var(--papel); stroke-opacity: .06; stroke-width: .6; }
+  .part { stroke-width: 1.6; transition: opacity .4s, filter .4s; }
+  .part[data-k='rec'] { fill: url(#hatch-rec); stroke: var(--solar); }
+  .part[data-k='cert'] { fill: url(#layers); stroke: var(--agua); }
+  .bp[data-focus='rec'] .part[data-k='cert'], .bp[data-focus='cert'] .part[data-k='rec'] { opacity: .15; }
+  .part.is-hot { filter: drop-shadow(0 0 6px rgb(195 225 75 / .7)); }
+  .bp__water { stroke: var(--agua); stroke-width: 2; stroke-dasharray: 3 7; fill: none; animation: flow 1.6s linear infinite; opacity: .9; }
+  @keyframes flow { to { stroke-dashoffset: -20; } }
+  .callout polyline { fill: none; stroke: var(--papel); stroke-opacity: .5; stroke-width: 1; }
+  .callout circle { fill: var(--floresta); stroke: var(--papel); stroke-opacity: .6; stroke-width: 1; transition: fill .3s; }
+  .callout text { font: 600 10px var(--font-mono); fill: var(--papel); text-anchor: middle; }
+  .callout.is-hot circle { fill: var(--broto); } .callout.is-hot text { fill: var(--floresta); }
+  .bp__label { font: 500 9px var(--font-mono); letter-spacing: .14em; fill: var(--papel); opacity: .45; }
+
+  .measure { margin-top: clamp(4rem, 8vw, 7rem); }
+  .measure__title { font-size: var(--t-h2); max-width: 16ch; margin-bottom: 2.5rem; }
+  .measure__grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  @media (max-width: 1000px) { .measure__grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .measure__grid { grid-template-columns: 1fr; } }
+  .measure__grid li { background: var(--papel-2); border-radius: var(--r-l); padding: 1.6rem; display: grid; gap: .55rem; grid-template-rows: auto auto 1fr auto; }
+  .measure__num { font-size: 3.4rem; line-height: 1; color: var(--papel-3); }
+  .measure__grid b { font-family: var(--font-display); font-size: 1.3rem; }
+  .measure__grid p { font-size: .93rem; opacity: .75; }
+  .measure__empty { margin-top: .6rem; color: var(--solar-ink); font-size: .65rem; }
+</style>

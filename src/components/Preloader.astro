@@ -1,0 +1,44 @@
+---
+import Logo from './brand/Logo.astro';
+const bands = 14;
+---
+<!-- First visit per session: the logo prints, then the screen "un-prints" layer by layer. -->
+<script is:inline>
+  try { if (sessionStorage.getItem('rb-seen') || matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('no-preloader'); } catch (e) {}
+</script>
+<div class="pre" aria-hidden="true" data-pre>
+  <div class="pre__bands">{Array.from({ length: bands }, (_, i) => <i style={`--i:${i}`}></i>)}</div>
+  <div class="pre__logo"><Logo variant="symbol" tone="dark" animated decorative class="pre__sym" /></div>
+</div>
+<script>
+  const pre = document.querySelector<HTMLElement>('[data-pre]');
+  if (pre && !document.documentElement.classList.contains('no-preloader')) {
+    const sym = pre.querySelector('svg');
+    sym?.classList.add('is-printed');
+    document.documentElement.classList.add('is-loading');
+    const done = () => {
+      pre.classList.add('is-done');
+      document.documentElement.classList.remove('is-loading');
+      try { sessionStorage.setItem('rb-seen', '1'); } catch {}
+      window.dispatchEvent(new CustomEvent('rb:ready'));
+      setTimeout(() => pre.remove(), 1400);
+    };
+    // logo print takes ~1.75s; never hold the page longer than that
+    setTimeout(done, 1750);
+  } else {
+    pre?.remove();
+    queueMicrotask(() => window.dispatchEvent(new CustomEvent('rb:ready')));
+  }
+</script>
+<style>
+  :global(.no-preloader) .pre { display: none; }
+  :global(.is-loading) { overflow: hidden; }
+  .pre { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; pointer-events: none; }
+  .pre__bands { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(14, 1fr); }
+  .pre__bands i { background: var(--floresta); transform-origin: 0 50%; margin-bottom: -1px; }
+  .pre__bands i:nth-child(even) { transform-origin: 100% 50%; }
+  .pre.is-done .pre__bands i { transform: scaleX(0); transition: transform .7s var(--ease-print); transition-delay: calc((13 - var(--i)) * 38ms); }
+  .pre__logo { position: relative; width: min(150px, 34vw); transition: opacity .35s, transform .6s var(--ease-out); }
+  .pre__logo :global(svg) { width: 100%; }
+  .pre.is-done .pre__logo { opacity: 0; transform: translateY(-14px) scale(.96); }
+</style>

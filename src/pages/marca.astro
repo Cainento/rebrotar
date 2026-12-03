@@ -1,0 +1,497 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/brand/Logo.astro';
+import brand from '../generated/brand.json';
+import { SITE, whatsappLink } from '../config';
+
+const variants = [
+  { name: 'Horizontal', note: 'Versão principal', file: 'rebrotar-horizontal', bg: 'papel' },
+  { name: 'Horizontal · escura', note: 'Sobre floresta', file: 'rebrotar-horizontal-dark', bg: 'floresta' },
+  { name: 'Vertical', note: 'Espaços quadrados e altos', file: 'rebrotar-stacked', bg: 'papel', png: 1600 },
+  { name: 'Vertical · escura', note: 'Sobre floresta', file: 'rebrotar-stacked-dark', bg: 'floresta', png: 1600 },
+  { name: 'Símbolo', note: 'Avatar, selos, peças', file: 'rebrotar-symbol', bg: 'papel', png: 2048 },
+  { name: 'Símbolo · escuro', note: 'Sobre floresta', file: 'rebrotar-symbol-dark', bg: 'floresta', png: 2048 },
+  { name: 'Monocromática', note: 'Impressão a 1 cor, carimbo, laser', file: 'rebrotar-horizontal-floresta', bg: 'white' },
+  { name: 'Negativa', note: 'Sobre fotos e fundos escuros', file: 'rebrotar-horizontal-white', bg: 'floresta' },
+];
+
+const colors = [
+  { name: 'Floresta', hex: '#0F2E28', rgb: '15 46 40', role: 'Âncora. Textos e fundos escuros.', ink: 'papel' },
+  { name: 'Papel', hex: '#F4EEDF', rgb: '244 238 223', role: 'Fundo principal, acolhedor e editorial.', ink: 'floresta' },
+  { name: 'Broto', hex: '#C3E14B', rgb: '195 225 75', role: 'Crescimento. Destaques sobre floresta.', ink: 'floresta' },
+  { name: 'Folha', hex: '#3E9B4F', rgb: '62 155 79', role: 'O verde do símbolo sobre papel.', ink: 'floresta' },
+  { name: 'Solar', hex: '#FF6A3D', rgb: '255 106 61', role: 'Ação. Uma chamada por tela.', ink: 'floresta' },
+  { name: 'Sol', hex: '#FFB938', rgb: '255 185 56', role: 'Luz, calor e acentos.', ink: 'floresta' },
+  { name: 'Água', hex: '#3EA6B4', rgb: '62 166 180', role: 'Só hidroponia: água e nutrientes.', ink: 'floresta' },
+  { name: 'Névoa', hex: '#DCE8D6', rgb: '220 232 214', role: 'Superfícies suaves e áreas de apoio.', ink: 'floresta' },
+];
+
+const iconNames: Record<string, string> = { ciclo: 'Ciclo', torre: 'Protótipo', oficina: 'Oficina', comunidade: 'Comunidade', aberto: 'Código aberto', agua: 'Cultivo' };
+
+const motion = [
+  { file: 'rebrotar-intro-1080x1920.mp4', label: 'Reels e stories', spec: '1080 × 1920 · MP4' },
+  { file: 'rebrotar-intro-1080x1080.mp4', label: 'Post quadrado', spec: '1080 × 1080 · MP4' },
+  { file: 'rebrotar-intro-1920x1080.mp4', label: 'Vídeo horizontal', spec: '1920 × 1080 · MP4' },
+  { file: 'rebrotar-intro-alpha-1920x1080.webm', label: 'Fundo transparente', spec: '1920 × 1080 · WebM alfa' },
+  { file: 'rebrotar-intro-600.gif', label: 'GIF leve', spec: '600 × 600 · GIF' },
+];
+
+const social = [
+  { file: 'ig-post-manifesto', label: 'Post · manifesto', ratio: '4/5' },
+  { file: 'ig-post-ciclo', label: 'Post · ciclo', ratio: '4/5' },
+  { file: 'ig-post-diario', label: 'Post · diário', ratio: '4/5' },
+  { file: 'ig-story-convite', label: 'Story · convite', ratio: '9/16' },
+  { file: 'og-image', label: 'Prévia de link', ratio: '1200/630' },
+  { file: 'cover-facebook', label: 'Capa Facebook', ratio: '1640/624' },
+  { file: 'banner-linkedin', label: 'Banner LinkedIn', ratio: '1584/396' },
+];
+
+const donts = [
+  { label: 'Não distorça', css: 'transform: scaleX(1.45)' },
+  { label: 'Não gire', css: 'transform: rotate(-24deg)' },
+  { label: 'Não troque as cores', css: 'filter: hue-rotate(150deg) saturate(1.4)' },
+  { label: 'Não aplique efeitos', css: 'filter: drop-shadow(6px 8px 0 #0F2E28) drop-shadow(0 0 18px #FF6A3D)' },
+  { label: 'Não use sobre fundos poluídos', css: '', busy: true },
+  { label: 'Não tire as camadas', solid: true },
+];
+
+const nav = [
+  ['conceito', 'Conceito'], ['versoes', 'Versões'], ['uso', 'Uso'], ['cores', 'Cores'],
+  ['tipografia', 'Tipografia'], ['icones', 'Ícones'], ['movimento', 'Movimento'], ['kit', 'Kit social'],
+];
+---
+<Base title="Marca" description="Manual de marca do Rebrotar: logo, cores, tipografia, ícones, movimento e kit para redes sociais." theme="dark">
+  <header class="bar">
+    <div class="container bar__in">
+      <a href="/" class="bar__logo" aria-label="Rebrotar, página inicial"><Logo variant="horizontal" tone="dark" decorative /></a>
+      <nav aria-label="Seções do manual">
+        <ul>{nav.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
+      </nav>
+      <a class="btn btn--broto btn--sm" href="/marca/rebrotar-kit-de-marca.zip" download>Baixar kit</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero__in">
+        <p class="mono hero__eyebrow">Manual de marca · v1.0 · Dez 2026</p>
+        <Logo variant="horizontal" tone="dark" animated class="hero__logo" />
+        <h1 class="display hero__title">Impresso em camadas, <span class="layers">cultivado em ciclo.</span></h1>
+        <p class="lead hero__lead">
+          Um broto feito das camadas de uma impressão 3D. Embaixo, o plástico reciclado. Em cima, a planta.
+          O símbolo conta o projeto inteiro sem precisar de uma palavra.
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn--solar" href="/marca/rebrotar-kit-de-marca.zip" download>Baixar kit completo <span class="mono">.zip · 8 MB</span></a>
+          <a class="btn btn--ghost" href="#versoes">Ver versões</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 CONCEITO -->
+    <section class="sec sec--dark" id="conceito">
+      <div class="container split">
+        <div>
+          <p class="mono sec__num">01 — Conceito</p>
+          <h2 class="display sec__title">Do plástico à planta, camada por camada.</h2>
+          <p class="lead">
+            Uma impressora 3D constrói tudo em camadas finas, uma sobre a outra. Uma planta também cresce aos poucos.
+            O símbolo do Rebrotar junta as duas ideias: cada faixa é uma camada impressa, e a cor muda conforme sobe.
+          </p>
+          <ol class="legend">
+            <li><span class="sw" style="background:var(--solar)"></span><div><b>Base · plástico reciclado</b><span>O resíduo que a comunidade separa.</span></div></li>
+            <li><span class="sw" style="background:var(--sol)"></span><div><b>Meio · fabricação</b><span>O material vira filamento e peça.</span></div></li>
+            <li><span class="sw" style="background:var(--broto)"></span><div><b>Topo · planta</b><span>O alimento que volta para a comunidade.</span></div></li>
+          </ol>
+          <button class="btn btn--ghost explode-toggle" type="button" aria-pressed="true">Juntar camadas</button>
+        </div>
+        <div class="exploded is-exploded" aria-hidden="true">
+          <svg viewBox="-10 -30 140 180" set:html={brand.symbol.exploded.markup} />
+          <span class="mono exploded__top">Planta</span>
+          <span class="mono exploded__bottom">Plástico reciclado</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 VERSOES -->
+    <section class="sec" id="versoes">
+      <div class="container">
+        <p class="mono sec__num">02 — Versões</p>
+        <h2 class="display sec__title">Uma marca, oito jeitos de aparecer.</h2>
+        <p class="lead sec__intro">Use a horizontal sempre que couber. A vertical e o símbolo existem para espaços quadrados, avatares e peças pequenas.</p>
+        <ul class="variants">
+          {variants.map((v) => (
+            <li class="variant">
+              <div class={`variant__stage bg-${v.bg}`}>
+                <img src={`/marca/logo/${v.file}.svg`} alt={`Logo Rebrotar, versão ${v.name}`} loading="lazy" />
+              </div>
+              <div class="variant__meta">
+                <div><b>{v.name}</b><span>{v.note}</span></div>
+                <div class="dl">
+                  <a href={`/marca/logo/${v.file}.svg`} download>SVG</a>
+                  <a href={`/marca/png/${v.file}-${v.png ?? 2400}.png`} download>PNG</a>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 03 USO -->
+    <section class="sec sec--alt" id="uso">
+      <div class="container">
+        <p class="mono sec__num">03 — Uso</p>
+        <h2 class="display sec__title">Espaço para respirar.</h2>
+        <div class="usage">
+          <figure class="clear">
+            <div class="clear__box"><img src="/marca/logo/rebrotar-symbol.svg" alt="" /></div>
+            <span class="mono clear__x clear__x--t">x</span><span class="mono clear__x clear__x--l">x</span>
+            <figcaption><b>Área de proteção.</b> Deixe livre em volta do logo uma margem <i>x</i> igual a um quarto da altura do símbolo. Nada de texto, borda ou foto dentro dela.</figcaption>
+          </figure>
+          <figure class="minsize">
+            <div class="minsize__row">
+              {[16, 24, 32, 48].map((s) => (
+                <div><img src={s < 48 ? '/marca/logo/rebrotar-symbol-small.svg' : '/marca/logo/rebrotar-symbol.svg'} width={s} height={s} alt="" /><span class="mono">{s}px</span></div>
+              ))}
+              <div><img src="/marca/logo/rebrotar-horizontal.svg" width="120" alt="" /><span class="mono">120px</span></div>
+            </div>
+            <figcaption><b>Tamanho mínimo.</b> Símbolo: 16 px. Abaixo de 48 px use a <i>versão reduzida</i>, com menos camadas e mais grossas, para não virar borrão. Logo horizontal: 120 px de largura.</figcaption>
+          </figure>
+        </div>
+
+        <h3 class="display usage__h">O que evitar</h3>
+        <ul class="donts">
+          {donts.map((d) => (
+            <li class="dont">
+              <div class:list={['dont__stage', d.busy && 'dont__stage--busy']}>
+                {d.solid
+                  ? <Logo variant="symbol" tone="solid" decorative class="dont__img" />
+                  : <img src="/marca/logo/rebrotar-symbol.svg" alt="" class="dont__img" style={d.css} />}
+                <span class="dont__x" aria-hidden="true">✕</span>
+              </div>
+              <p>{d.label}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 04 CORES -->
+    <section class="sec" id="cores">
+      <div class="container">
+        <p class="mono sec__num">04 — Cores</p>
+        <h2 class="display sec__title">Floresta é a âncora. <span class="nowrap">Uma cor viva por vez.</span></h2>
+        <p class="lead sec__intro">A paleta vai do plástico (solar, sol) à planta (broto, folha), sobre o papel e a floresta. Clique numa cor para copiar o código.</p>
+        <ul class="colors">
+          {colors.map((c) => (
+            <li>
+              <button class="color" type="button" data-copy={c.hex} style={`--c:${c.hex};--ink:var(--${c.ink})`}>
+                <span class="sr-only">Copiar </span>
+                <span class="color__name display">{c.name}</span>
+                <span class="color__codes mono"><span>{c.hex}</span><span>RGB {c.rgb}</span></span>
+                <span class="color__copied mono" aria-hidden="true">Copiado</span>
+              </button>
+              <p class="color__role">{c.role}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="ramp" aria-hidden="true">
+          <div class="ramp__bar"></div>
+          <div class="ramp__labels mono"><span>Plástico</span><span>Fabricação</span><span>Planta</span></div>
+        </div>
+        <p class="note"><b>Atenção:</b> solar e sol não são cores de texto sobre papel (contraste baixo). Sobre papel, escreva em floresta.</p>
+      </div>
+    </section>
+
+    <!-- 05 TIPOGRAFIA -->
+    <section class="sec sec--dark" id="tipografia">
+      <div class="container">
+        <p class="mono sec__num">05 — Tipografia</p>
+        <h2 class="display sec__title">Três vozes, cada uma com um trabalho.</h2>
+        <div class="type">
+          <article class="type__card type__card--display">
+            <p class="mono">Títulos · Bricolage Grotesque 800</p>
+            <p class="type__aa display">Aa</p>
+            <p class="type__sample display">Reciclar para criar. Criar para cultivar.</p>
+            <p class="type__why">Expressiva, calorosa, um pouco irregular. Tem cara de mão na massa sem ser infantil.</p>
+          </article>
+          <article class="type__card">
+            <p class="mono">Textos · Inter 400 / 600</p>
+            <p class="type__aa type__aa--body">Aa</p>
+            <p class="type__sample type__sample--body">Rebrotar é um projeto social que transforma resíduos plásticos em sistemas hidropônicos impressos em 3D, construídos com a comunidade.</p>
+            <p class="type__why">Clareza em qualquer tela ou impressão.</p>
+          </article>
+          <article class="type__card">
+            <p class="mono">Técnico · JetBrains Mono 500</p>
+            <p class="type__aa type__aa--mono">Aa</p>
+            <p class="type__sample type__sample--mono">v0.1 · PETG · bico 0,4 mm · 18 camadas</p>
+            <p class="type__why">A voz maker e open source: versões, medidas, rótulos e etiquetas.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 ICONES -->
+    <section class="sec" id="icones">
+      <div class="container">
+        <p class="mono sec__num">06 — Ícones</p>
+        <h2 class="display sec__title">Feitos com as mesmas camadas.</h2>
+        <p class="lead sec__intro">Silhuetas simples, preenchidas com as faixas do símbolo. Usados nos destaques do Instagram e no site.</p>
+        <ul class="icons">
+          {Object.entries(brand.icons).map(([k, v]) => (
+            <li>
+              <div class="icon"><svg viewBox="0 0 120 120" aria-hidden="true" set:html={v.dark} /></div>
+              <span class="mono">{iconNames[k] ?? k}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 07 MOVIMENTO -->
+    <section class="sec sec--dark" id="movimento">
+      <div class="container split split--motion">
+        <div>
+          <p class="mono sec__num">07 — Movimento</p>
+          <h2 class="display sec__title">O logo se imprime.</h2>
+          <p class="lead">As camadas surgem de baixo para cima, alternando a direção como o bico de uma impressora. Depois as folhas se assentam e o nome chega. É a assinatura de abertura e fechamento dos vídeos.</p>
+          <ul class="files">
+            {motion.map((m) => (
+              <li><a href={`/marca/motion/${m.file}`} download><b>{m.label}</b><span class="mono">{m.spec}</span><span class="files__dl" aria-hidden="true">↓</span></a></li>
+            ))}
+          </ul>
+        </div>
+        <div class="stage">
+          <Logo variant="horizontal" tone="dark" animated class="stage__logo" />
+          <button class="btn btn--ghost stage__replay" type="button">Imprimir de novo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 KIT SOCIAL -->
+    <section class="sec" id="kit">
+      <div class="container">
+        <p class="mono sec__num">08 — Kit social</p>
+        <h2 class="display sec__title">Pronto para postar.</h2>
+        <p class="lead sec__intro">Modelos de post, story, destaques e capas. Os arquivos-fonte ficam em <code>brand/scripts/build-social.mjs</code>: troque o texto e gere de novo.</p>
+        <ul class="social">
+          {social.map((s) => (
+            <li style={`--ar:${s.ratio}`} class:list={[s.ratio === '9/16' && 'is-tall', (s.ratio === '1640/624' || s.ratio === '1584/396' || s.ratio === '1200/630') && 'is-wide']}>
+              <a href={`/marca/social/${s.file}.png`} download>
+                <img src={`/marca/social/${s.file}.png`} alt="" loading="lazy" />
+                <span class="mono">{s.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="kit-cta">
+          <Logo variant="symbol" tone="light" decorative class="kit-cta__sym" />
+          <div>
+            <h3 class="display">Tudo num arquivo só.</h3>
+            <p>Logos em SVG e PNG, ícones de app, kit social e vídeos da animação.</p>
+          </div>
+          <a class="btn btn--solar" href="/marca/rebrotar-kit-de-marca.zip" download>Baixar kit completo</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot on-dark">
+    <div class="container foot__in">
+      <Logo variant="horizontal" tone="dark" class="foot__logo" />
+      <p>Pode usar a marca para divulgar o Rebrotar. Para outros usos, fale com a gente: {SITE.contact.email ? <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a> : <a href={whatsappLink('Olá, Rebrotar! Tenho uma dúvida sobre o uso da marca.')} target="_blank" rel="noopener">WhatsApp</a>}.</p>
+      <p class="mono">{SITE.address.city} – {SITE.address.state}</p>
+    </div>
+  </footer>
+</Base>
+
+<script>
+  // copy color codes
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(btn.dataset.copy!); } catch { /* clipboard blocked */ }
+      btn.classList.add('is-copied');
+      setTimeout(() => btn.classList.remove('is-copied'), 1400);
+    });
+  });
+
+  // exploded symbol: toggle
+  const ex = document.querySelector('.exploded');
+  const toggle = document.querySelector<HTMLButtonElement>('.explode-toggle');
+  toggle?.addEventListener('click', () => {
+    const on = ex?.classList.toggle('is-exploded') ?? false;
+    toggle.setAttribute('aria-pressed', String(on));
+    toggle.textContent = on ? 'Juntar camadas' : 'Separar camadas';
+  });
+
+  // replay the print animation
+  document.querySelector('.stage__replay')?.addEventListener('click', () => {
+    const logo = document.querySelector('.stage__logo');
+    if (!logo) return;
+    logo.classList.remove('is-printed');
+    void (logo as SVGElement).getBoundingClientRect();
+    logo.classList.add('is-printed');
+  });
+</script>
+
+<style>
+  /* ---------- header ---------- */
+  .bar { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--floresta) 88%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--floresta-3); }
+  .bar__in { display: flex; align-items: center; gap: 2rem; height: 68px; }
+  .bar__logo :global(svg) { height: 30px; width: auto; }
+  .bar nav { margin-left: auto; }
+  .bar ul { display: flex; gap: 1.4rem; list-style: none; padding: 0; }
+  .bar nav a { font-size: .9rem; text-decoration: none; opacity: .75; transition: opacity var(--d-fast); }
+  .bar nav a:hover { opacity: 1; color: var(--broto); }
+  .btn--sm { padding: .7em 1.1em; font-size: .9rem; }
+  @media (max-width: 1060px) { .bar nav { display: none; } .bar .btn { margin-left: auto; } }
+
+  /* ---------- hero ---------- */
+  .hero { padding: clamp(4rem, 10vw, 8rem) 0 var(--section); position: relative; overflow: hidden; }
+  .hero::after { content: ''; position: absolute; right: -10%; top: 0; bottom: 0; width: 55%; opacity: .05; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, var(--papel) 0 14px, transparent 14px 22px);
+    -webkit-mask-image: radial-gradient(closest-side, #000, transparent); mask-image: radial-gradient(closest-side, #000, transparent); }
+  .hero__eyebrow { color: var(--broto); }
+  :global(.hero__logo) { width: min(560px, 90%); margin: 2.5rem 0 3rem; }
+  .hero__title { font-size: var(--t-h1); max-width: 14ch; }
+  .hero__lead { max-width: 44ch; margin-top: 1.75rem; opacity: .85; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; }
+  .hero__cta .mono { font-size: .7rem; opacity: .7; }
+
+  /* ---------- sections ---------- */
+  .sec { padding: var(--section) 0; background: var(--papel); color: var(--floresta); }
+  .sec--alt { background: var(--papel-2); }
+  .sec--dark { background: var(--floresta); color: var(--papel); }
+  .sec__num { color: var(--solar-ink); margin-bottom: 1.25rem; }
+  .sec--dark .sec__num { color: var(--broto); }
+  .sec__title { font-size: var(--t-h2); max-width: 18ch; margin-bottom: 1.5rem; }
+  .sec__intro { max-width: 56ch; margin-bottom: 3rem; opacity: .85; }
+  .nowrap { white-space: nowrap; }
+  @media (max-width: 480px) { .nowrap { white-space: normal; } }
+  .split { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+
+  /* concept / exploded */
+  .legend { list-style: none; padding: 0; margin: 2.5rem 0; display: grid; gap: 1.1rem; }
+  .legend li { display: flex; gap: 1rem; align-items: flex-start; }
+  .legend .sw { width: 34px; height: 10px; border-radius: 99px; margin-top: .45em; flex: none; box-shadow: 0 7px 0 -1px currentColor; color: inherit; }
+  .legend li:nth-child(1) .sw { box-shadow: 0 6px 0 0 var(--solar); }
+  .legend li:nth-child(2) .sw { box-shadow: 0 6px 0 0 var(--sol); }
+  .legend li:nth-child(3) .sw { box-shadow: 0 6px 0 0 var(--broto); }
+  .legend b { display: block; }
+  .legend span { opacity: .7; font-size: .95rem; }
+  .exploded { position: relative; aspect-ratio: 1; display: grid; place-items: center; }
+  .exploded svg { width: 100%; height: 100%; overflow: visible; }
+  .exploded :global(.ex-b) { transition: transform 1s var(--ease-spring); transition-delay: calc((17 - var(--i)) * 18ms); }
+  .exploded.is-exploded :global(.ex-b) { transform: translateY(calc((var(--i) - 8) * -2.6px)); transition-delay: calc(var(--i) * 18ms); }
+  .exploded__top, .exploded__bottom { position: absolute; right: 0; color: var(--broto); }
+  .exploded__top { top: 6%; }
+  .exploded__bottom { bottom: 6%; color: var(--solar); }
+
+  /* variants */
+  .variants { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
+  .variant { border-radius: var(--r-l); overflow: hidden; background: var(--papel-2); border: 1px solid var(--papel-3); }
+  .variant__stage { aspect-ratio: 16/10; display: grid; place-items: center; padding: 2.5rem; }
+  .variant__stage img { max-height: 100%; width: auto; max-width: 100%; }
+  .bg-papel { background: var(--papel); } .bg-floresta { background: var(--floresta); } .bg-white { background: #fff; }
+  .variant__meta { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.25rem; }
+  .variant__meta b { display: block; font-size: .95rem; }
+  .variant__meta span { font-size: .82rem; color: #4F5E56; }
+  .dl { display: flex; gap: .4rem; }
+  .dl a { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .08em; padding: .45em .8em; border-radius: 99px; border: 1.5px solid var(--floresta); text-decoration: none; transition: background var(--d-fast), color var(--d-fast); }
+  .dl a:hover { background: var(--floresta); color: var(--papel); }
+
+  /* usage */
+  .usage { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 2.5rem; }
+  @media (max-width: 860px) { .usage { grid-template-columns: 1fr; } }
+  .usage figure { background: var(--papel); border-radius: var(--r-l); padding: 2rem; position: relative; }
+  .usage figcaption { margin-top: 1.5rem; font-size: .95rem; max-width: 46ch; }
+  .clear__box { width: 210px; margin: 1rem auto; padding: 26px; outline: 2px dashed var(--solar); outline-offset: 0; position: relative; box-shadow: inset 0 0 0 26px color-mix(in srgb, var(--solar) 10%, transparent); }
+  .clear__box img { width: 100%; outline: 1px solid color-mix(in srgb, var(--floresta) 25%, transparent); }
+  .clear__x { position: absolute; color: var(--solar-ink); text-transform: none; font-size: .85rem; }
+  .clear__x--t { top: 2.2rem; left: 50%; }
+  .clear__x--l { top: 8.5rem; left: calc(50% - 150px); }
+  .minsize__row { display: flex; align-items: flex-end; gap: 1.75rem; flex-wrap: wrap; min-height: 210px; padding-top: 1rem; }
+  .minsize__row div { display: grid; justify-items: center; gap: .6rem; }
+  .minsize__row .mono { font-size: .65rem; opacity: .7; }
+  .usage__h { font-size: var(--t-h3); margin: 4rem 0 1.5rem; }
+  .donts { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem; }
+  .dont__stage { aspect-ratio: 1; background: var(--papel); border-radius: var(--r-m); display: grid; place-items: center; position: relative; overflow: hidden; }
+  .dont__stage--busy { background: repeating-conic-gradient(from 20deg, #FF6A3D33 0 10deg, #3EA6B455 10deg 25deg, #F4EEDF 25deg 40deg), radial-gradient(circle at 30% 30%, #C3E14B, #3E9B4F); }
+  :global(.dont__img) { width: 56%; height: auto; }
+  .dont__x { position: absolute; top: .6rem; right: .6rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; background: var(--solar); color: var(--floresta); font-weight: 700; font-size: .85rem; }
+  .dont p { margin-top: .6rem; font-size: .9rem; }
+
+  /* colors */
+  .colors { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 38vw), 1fr)); gap: 1.25rem; }
+  @media (max-width: 560px) { .color { aspect-ratio: 1; padding: 1rem; } .color__name { font-size: 1.35rem; } .icons { grid-template-columns: repeat(3, 1fr); } }
+  .color { width: 100%; aspect-ratio: 5/4; border-radius: var(--r-l); background: var(--c); color: var(--ink); text-align: left; padding: 1.4rem; display: flex; flex-direction: column; justify-content: space-between; position: relative; transition: transform var(--d-med) var(--ease-spring); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--floresta) 12%, transparent); }
+  .color:hover { transform: translateY(-4px) rotate(-.6deg); }
+  .color__name { font-size: 1.9rem; }
+  .color__codes { display: flex; flex-direction: column; gap: .25rem; font-size: .72rem; }
+  /* folha is mid-tone: neither papel nor floresta reaches 4.5:1 for small text, so use a deeper ink */
+  .color[data-copy="#3E9B4F"] { --ink: #03100C !important; }
+  .color__copied { position: absolute; top: 1.4rem; right: 1.4rem; font-size: .65rem; opacity: 0; transform: translateY(4px); transition: all var(--d-fast); }
+  .color.is-copied .color__copied { opacity: 1; transform: none; }
+  .color__role { font-size: .9rem; margin-top: .7rem; opacity: .75; }
+  .ramp { margin-top: 3rem; }
+  .ramp__bar { height: 72px; border-radius: var(--r-m); background: linear-gradient(to right, var(--solar), var(--sol) 30%, #8CC63F 60%, var(--folha));
+    -webkit-mask-image: repeating-linear-gradient(to right, #000 0 14px, transparent 14px 19px); mask-image: repeating-linear-gradient(to right, #000 0 14px, transparent 14px 19px); }
+  .ramp__labels { display: flex; justify-content: space-between; margin-top: .8rem; opacity: .7; }
+  .note { margin-top: 2rem; font-size: .92rem; max-width: 60ch; padding: 1rem 1.25rem; border-left: 4px solid var(--solar); background: var(--papel-2); border-radius: 0 var(--r-s) var(--r-s) 0; }
+
+  /* type */
+  .type { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 1.25rem; margin-top: 2.5rem; }
+  @media (max-width: 960px) { .type { grid-template-columns: 1fr; } }
+  .type__card { background: var(--floresta-2); border: 1px solid var(--floresta-3); border-radius: var(--r-l); padding: 2rem; display: flex; flex-direction: column; gap: 1.25rem; }
+  .type__card .mono { color: var(--broto); }
+  .type__aa { font-size: clamp(5rem, 10vw, 9rem); line-height: .85; }
+  .type__aa--body { font-family: var(--font-body); font-weight: 600; letter-spacing: -.04em; }
+  .type__aa--mono { font-family: var(--font-mono); font-weight: 500; letter-spacing: -.05em; }
+  .type__sample { font-size: 2rem; }
+  .type__sample--body { font-size: 1.05rem; line-height: 1.6; }
+  .type__sample--mono { font-family: var(--font-mono); font-size: .95rem; color: var(--sol); }
+  .type__why { margin-top: auto; font-size: .9rem; opacity: .7; }
+
+  /* icons */
+  .icons { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1.25rem; }
+  .icons li { display: grid; gap: .75rem; justify-items: center; }
+  .icon { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--floresta); display: grid; place-items: center; transition: transform var(--d-med) var(--ease-spring); }
+  .icon svg { width: 58%; }
+  .icons li:hover .icon { transform: scale(1.06) rotate(-3deg); }
+
+  /* motion */
+  .stage { background: var(--floresta-2); border: 1px solid var(--floresta-3); border-radius: var(--r-l); aspect-ratio: 4/3; display: grid; place-items: center; position: relative; padding: 3rem; }
+  :global(.stage__logo) { width: 88%; }
+  .stage__replay { position: absolute; bottom: 1.25rem; right: 1.25rem; font-size: .85rem; padding: .7em 1.1em; }
+  .files { list-style: none; padding: 0; margin-top: 2.5rem; border-top: 1px solid var(--floresta-3); }
+  .files a { display: grid; grid-template-columns: 1fr auto auto; gap: 1rem; align-items: center; padding: 1rem .25rem; border-bottom: 1px solid var(--floresta-3); text-decoration: none; transition: padding var(--d-med) var(--ease-out), color var(--d-fast); }
+  .files a:hover { padding-left: .9rem; color: var(--broto); }
+  .files .mono { font-size: .68rem; opacity: .6; }
+  .files__dl { font-size: 1.1rem; }
+
+  /* social */
+  .social { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.25rem; align-items: start; }
+  .social li { grid-column: span 3; }
+  .social li.is-wide { grid-column: span 4; }
+  @media (max-width: 860px) { .social li, .social li.is-wide { grid-column: span 6; } }
+  .social a { display: grid; gap: .6rem; text-decoration: none; }
+  .social img { width: 100%; aspect-ratio: var(--ar); object-fit: cover; border-radius: var(--r-m); box-shadow: 0 12px 30px -18px rgb(15 46 40 / .55); transition: transform var(--d-med) var(--ease-spring); }
+  .social a:hover img { transform: translateY(-6px); }
+  .social .mono { font-size: .65rem; opacity: .7; }
+  .kit-cta { margin-top: 4rem; display: grid; grid-template-columns: auto 1fr auto; gap: 2rem; align-items: center; background: var(--papel-2); border-radius: var(--r-l); padding: 2rem 2.5rem; }
+  .kit-cta h3 { font-size: var(--t-h3); }
+  .kit-cta p { opacity: .75; margin-top: .3rem; }
+  :global(.kit-cta__sym) { width: 72px; }
+  @media (max-width: 760px) { .kit-cta { grid-template-columns: 1fr; text-align: left; } }
+
+  /* footer */
+  .foot { padding: 4rem 0; }
+  .foot__in { display: grid; gap: 1.25rem; }
+  :global(.foot__logo) { width: 180px; }
+  .foot p { opacity: .75; font-size: .95rem; }
+  .foot .mono { font-size: .68rem; }
+  code { font-family: var(--font-mono); font-size: .85em; background: var(--papel-2); padding: .1em .4em; border-radius: 4px; }
+</style>

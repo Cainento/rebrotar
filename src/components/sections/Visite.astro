@@ -1,0 +1,120 @@
+---
+import { pt } from '../../i18n/pt';
+import { SITE, whatsappLink } from '../../config';
+const t = pt.visite;
+const a = SITE.address;
+const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}`;
+---
+<section class="vis on-dark" id="visite" data-tone="dark" aria-labelledby="vis-title">
+  <div class="container vis__grid">
+    <div class="vis__copy">
+      <p class="mono eyebrow" data-reveal>{t.eyebrow}</p>
+      <h2 class="display vis__title" id="vis-title" data-split>{t.title}</h2>
+      <p class="lead vis__text" data-reveal>{t.text}</p>
+      <address class="vis__addr" data-reveal>
+        <span class="mono">Endereço</span>
+        <b>{a.street}</b>
+        <span>{a.district} · {a.city} – {a.state}</span>
+      </address>
+      <div class="vis__cta" data-reveal>
+        <a class="btn btn--broto" href={whatsappLink('Olá, Rebrotar! Quero combinar uma visita à oficina.')} target="_blank" rel="noopener">{t.whatsapp} ↗</a>
+        <a class="btn btn--ghost" href={mapsUrl} target="_blank" rel="noopener">{t.directions} ↗</a>
+      </div>
+      {SITE.contact.email && <p class="vis__mail" data-reveal><span class="mono">{t.email}</span> <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a></p>}
+    </div>
+
+    <div class="map" data-map data-lat={a.lat} data-lng={a.lng} data-label={t.mapLabel} data-reveal>
+      <svg class="map__art" viewBox="0 0 400 400" aria-hidden="true">
+        <g class="map__streets">
+          <path d="M-20 120 C 80 110 160 150 420 130" /><path d="M-20 260 C 120 250 220 290 420 270" />
+          <path d="M110 -20 C 120 120 90 260 130 420" /><path d="M270 -20 C 260 140 300 260 280 420" />
+          <path d="M-20 40 L 420 360" class="thin" /><path d="M40 420 L 360 -20" class="thin" />
+        </g>
+        <circle cx="200" cy="200" r="70" class="map__pulse" />
+        <circle cx="200" cy="200" r="38" class="map__pulse map__pulse--2" />
+      </svg>
+      <div class="map__pin" aria-hidden="true">
+        <svg viewBox="0 0 60 76"><path d="M30 0C13.4 0 0 13.4 0 30c0 21 30 46 30 46s30-25 30-46C60 13.4 46.6 0 30 0Z" fill="var(--solar)" /><circle cx="30" cy="29" r="11" fill="var(--floresta)" /></svg>
+      </div>
+      <button class="map__load btn btn--ghost" type="button">{t.loadMap}</button>
+      <p class="map__note mono">{t.mapNote}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-map]')!;
+  const btn = box.querySelector<HTMLButtonElement>('.map__load')!;
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const [maplibregl, worker] = await Promise.all([
+      import('maplibre-gl'),
+      import('maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'), // bundled by Vite as an ES module worker
+      import('maplibre-gl/dist/maplibre-gl.css'),
+    ]);
+    maplibregl.setWorkerUrl(worker.default);
+    const center: [number, number] = [Number(box.dataset.lng), Number(box.dataset.lat)];
+    const el = document.createElement('div');
+    el.className = 'map__canvas';
+    el.setAttribute('role', 'region');
+    el.setAttribute('aria-label', box.dataset.label!);
+    box.appendChild(el);
+    const map = new maplibregl.Map({
+      container: el,
+      center,
+      zoom: 16,
+      attributionControl: false,
+      cooperativeGestures: true, // page scroll is not hijacked: ctrl/two fingers to zoom
+      style: {
+        version: 8,
+        sources: {
+          osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' },
+        },
+        layers: [{ id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-saturation': -0.45, 'raster-contrast': 0.05 } }],
+      },
+    });
+    map.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-right');
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    const pin = box.querySelector<HTMLElement>('.map__pin')!.cloneNode(true) as HTMLElement;
+    pin.classList.add('map__pin--live');
+    new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat(center).addTo(map);
+    map.once('load', () => box.classList.add('is-live'));
+  });
+</script>
+
+<style>
+  .vis { padding: var(--section) 0; background: var(--floresta); }
+  .eyebrow { color: var(--broto); }
+  .vis__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  @media (max-width: 900px) { .vis__grid { grid-template-columns: 1fr; } }
+  .vis__copy { display: grid; gap: 1.4rem; }
+  .vis__title { font-size: var(--t-h1); max-width: 12ch; }
+  .vis__text { opacity: .8; max-width: 42ch; }
+  .vis__addr { font-style: normal; display: grid; gap: .2rem; padding: 1.25rem 0; border-top: 1px solid var(--floresta-3); border-bottom: 1px solid var(--floresta-3); }
+  .vis__addr .mono { color: var(--sol); margin-bottom: .3rem; }
+  .vis__addr b { font-family: var(--font-display); font-size: 1.5rem; }
+  .vis__addr span:last-child { opacity: .75; }
+  .vis__cta { display: flex; flex-wrap: wrap; gap: .9rem; }
+  .vis__mail { font-size: .95rem; }
+  .vis__mail .mono { color: var(--sol); margin-right: .5rem; }
+
+  .map { position: relative; aspect-ratio: 1; border-radius: calc(var(--r-l) + 8px); overflow: hidden; background: var(--floresta-2); border: 1px solid var(--floresta-3); display: grid; place-items: center; }
+  .map__art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map__streets path { fill: none; stroke: var(--papel); stroke-opacity: .12; stroke-width: 14; stroke-linecap: round; }
+  .map__streets .thin { stroke-width: 5; stroke-opacity: .07; }
+  .map__pulse { fill: rgb(255 106 61 / .08); stroke: rgb(255 106 61 / .35); stroke-width: 1.5; transform-origin: 200px 200px; animation: radar 3s ease-out infinite; }
+  .map__pulse--2 { animation-delay: 1.5s; }
+  @keyframes radar { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+  .map__pin { position: relative; width: 54px; margin-top: -40px; animation: bob 2.6s var(--ease-out) infinite alternate; filter: drop-shadow(0 10px 12px rgb(0 0 0 / .35)); }
+  @keyframes bob { to { transform: translateY(-8px); } }
+  .map__load { position: absolute; bottom: 1.4rem; left: 50%; translate: -50% 0; background: var(--floresta); }
+  .map__note { position: absolute; top: 1.2rem; left: 1.4rem; right: 1.4rem; font-size: .6rem; opacity: .5; text-transform: none; letter-spacing: .02em; }
+  .map :global(.map__canvas) { position: absolute; inset: 0; opacity: 0; transition: opacity .8s; }
+  .map.is-live :global(.map__canvas) { opacity: 1; }
+  .map :global(.map__pin--live) { margin: 0; animation: none; width: 44px; }
+  .map :global(.maplibregl-ctrl-attrib) { font-size: .7rem; border-radius: 6px; }
+  .map :global(.maplibregl-ctrl-bottom-right) { right: 14px; bottom: 12px; }
+  .map :global(.maplibregl-ctrl-top-right) { right: 10px; top: 10px; }
+  .map.is-live .map__art, .map.is-live > .map__pin { display: none; }
+  .map.is-live .map__load, .map.is-live .map__note { display: none; }
+</style>

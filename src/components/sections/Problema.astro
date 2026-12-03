@@ -1,0 +1,37 @@
+---
+import { pt } from '../../i18n/pt';
+const t = pt.problema;
+---
+<section class="prob" id="problema" data-tone="light" aria-labelledby="prob-title">
+  <div class="container">
+    <header class="prob__head">
+      <p class="mono eyebrow" data-reveal>{t.eyebrow}</p>
+      <h2 class="display prob__title" id="prob-title" data-split>{t.title}</h2>
+    </header>
+    <ol class="prob__list">
+      {t.items.map((i) => (
+        <li class="prob__item" data-reveal>
+          <span class="prob__n mono">{i.n}</span>
+          <h3 class="display">{i.k}</h3>
+          <p>{i.v}</p>
+          <span class="prob__bar" aria-hidden="true"></span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .prob { padding: var(--section) 0; background: var(--papel); }
+  .eyebrow { color: var(--solar-ink); }
+  .prob__head { display: grid; gap: 1.25rem; margin-bottom: clamp(3rem, 6vw, 5rem); }
+  .prob__title { font-size: var(--t-h1); max-width: 14ch; }
+  .prob__list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 clamp(2rem, 5vw, 5rem); }
+  .prob__item { position: relative; padding: 2.2rem 0 2.6rem; border-top: 2px solid var(--floresta); display: grid; gap: .9rem; align-content: start; }
+  .prob__n { color: var(--solar-ink); }
+  .prob__item h3 { font-size: var(--t-h3); line-height: 1.05; max-width: 18ch; }
+  .prob__item p { max-width: 42ch; opacity: .78; }
+  .prob__bar { position: absolute; left: 0; top: -2px; height: 2px; width: 100%; background: var(--solar); transform: scaleX(0); transform-origin: left; transition: transform .9s var(--ease-print); }
+  .prob__item:hover .prob__bar { transform: scaleX(1); }
+  @media (max-width: 760px) { .prob__list { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/brand/Logo.astro';
+import { SITE, whatsappLink } from '../config';
+const updated = '3 de dezembro de 2026';
+---
+<Base title="Privacidade" description="Como o Rebrotar trata os dados enviados pelo site.">
+  <header class="ph container">
+    <a href="/" aria-label="Rebrotar, página inicial"><Logo variant="horizontal" tone="light" decorative class="ph__logo" /></a>
+    <a href="/" class="ph__back">← Voltar ao site</a>
+  </header>
+  <main class="doc container">
+    <p class="mono doc__eyebrow">Atualizado em {updated}</p>
+    <h1 class="display">Privacidade, sem letra miúda.</h1>
+    <p class="lead">O Rebrotar só pede os dados de que precisa para conversar com você sobre o projeto. Nada é vendido, nada vira anúncio.</p>
+
+    <h2 class="display">Quais dados</h2>
+    <p>Apenas o que você escreve nos formulários: nome, contato (WhatsApp ou e-mail), bairro, organização e as opções que marcar. Não usamos cookies de rastreamento nem ferramentas de publicidade.</p>
+
+    <h2 class="display">Para quê</h2>
+    <p>Para responder ao seu contato e organizar a participação no projeto: voluntariado, parcerias e o ciclo de coleta e cultivo. A base legal é o seu consentimento (LGPD, art. 7º, I), dado ao marcar a caixa no formulário.</p>
+
+    <h2 class="display">Quem mais vê</h2>
+    <ul>
+      <li><b>Envio por e-mail:</b> os formulários passam pelo serviço Web3Forms, que entrega a mensagem na caixa de e-mail do projeto.</li>
+      <li><b>WhatsApp:</b> se você escolher o WhatsApp, a conversa acontece no aplicativo, sob as regras dele.</li>
+      <li><b>Mapa:</b> o mapa usa o OpenStreetMap e só é carregado se você clicar em “Mostrar mapa”. Nesse momento, seu navegador pede as imagens do mapa aos servidores do OpenStreetMap.</li><li><b>Como chegar:</b> o botão abre o Google Maps em outra aba, só se você clicar.</li>
+    </ul>
+
+    <h2 class="display">Por quanto tempo</h2>
+    <p>Guardamos os dados enquanto houver relação com o projeto ou até você pedir para apagar.</p>
+
+    <h2 class="display">Seus direitos</h2>
+    <p>Você pode pedir a qualquer momento para ver, corrigir ou apagar seus dados, ou retirar o consentimento (LGPD, art. 18). Fale com a gente {SITE.contact.email ? <>por e-mail, em <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a></> : <>pelo <a href={whatsappLink('Olá, Rebrotar! Quero exercer meus direitos sobre meus dados (LGPD).')} target="_blank" rel="noopener">WhatsApp do projeto</a></>}.</p>
+
+    <h2 class="display">Responsável</h2>
+    <p>Projeto Rebrotar · {SITE.address.street}, {SITE.address.district}, {SITE.address.city} – {SITE.address.state}.</p>
+    <p class="doc__note">Este texto descreve como o site funciona hoje e deve passar por revisão jurídica antes do lançamento.</p>
+  </main>
+</Base>
+<style>
+  .ph { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 0; }
+  :global(.ph__logo) { width: 150px; }
+  .ph__back { font-weight: 600; text-decoration: none; }
+  .doc { max-width: 760px; padding: 4rem 0 var(--section); }
+  .doc__eyebrow { color: var(--solar-ink); }
+  .doc h1 { font-size: var(--t-h1); margin: 1rem 0 1.5rem; }
+  .doc h2 { font-size: var(--t-h3); margin: 3rem 0 .8rem; }
+  .doc p, .doc li { opacity: .85; }
+  .doc ul { padding-left: 1.2rem; display: grid; gap: .6rem; }
+  .doc__note { margin-top: 3rem; font-size: .9rem; padding: 1rem 1.25rem; background: var(--papel-2); border-radius: var(--r-s); }
+</style>

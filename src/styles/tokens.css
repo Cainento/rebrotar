@@ -1,0 +1,56 @@
+/* Rebrotar design tokens — mirrors brand/scripts/logo-core.mjs */
+:root {
+  /* palette */
+  --floresta: #0F2E28;
+  --floresta-2: #173E36;   /* raised surface on dark */
+  --floresta-3: #22514A;   /* borders on dark */
+  --papel: #F4EEDF;
+  --papel-2: #EAE2CF;      /* raised surface on light */
+  --papel-3: #D9D0BA;      /* borders on light */
+  --broto: #C3E14B;
+  --folha: #3E9B4F;
+  --solar: #FF6A3D;
+  --solar-ink: #9A3412;    /* solar for small text on paper and papel-2 (AA, ≥5.5:1) */
+  --folha-ink: #2D6E38;    /* folha for text on paper (AA) */
+  --sol: #FFB938;
+  --agua: #3EA6B4;
+  --nevoa: #DCE8D6;
+
+  --ramp-dark: linear-gradient(to top, var(--solar), var(--sol) 30%, var(--broto) 62%, var(--broto));
+  --ramp-light: linear-gradient(to top, var(--solar), #E39A1C 35%, #8CC63F 62%, var(--folha));
+
+  /* type */
+  --font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+
+  --t-hero: clamp(3.4rem, 1.6rem + 7.6vw, 9.5rem);
+  --t-h1: clamp(2.6rem, 1.5rem + 4.6vw, 6rem);
+  --t-h2: clamp(2rem, 1.3rem + 2.8vw, 3.9rem);
+  --t-h3: clamp(1.35rem, 1.1rem + 0.9vw, 1.9rem);
+  --t-lead: clamp(1.15rem, 1rem + 0.55vw, 1.45rem);
+  --t-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  --t-small: 0.875rem;
+  --t-mono: 0.78rem;
+
+  /* space & layout */
+  --gutter: clamp(1.25rem, 0.6rem + 3vw, 3rem);
+  --container: 1320px;
+  --section: clamp(5.5rem, 3rem + 9vw, 11rem);
+  --r-s: 8px;
+  --r-m: 16px;
+  --r-l: 28px;
+  --r-pill: 999px;
+
+  /* motion */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-print: cubic-bezier(.65, 0, .25, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --d-fast: 180ms;
+  --d-med: 420ms;
+  --d-slow: 900ms;
+
+  /* layer lines (the brand texture) */
+  --lp: 0.11em;  /* layer height */
+  --lg: 0.035em; /* gap */
+}

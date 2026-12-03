@@ -1,0 +1,124 @@
+---
+import Logo from './brand/Logo.astro';
+import { pt } from '../i18n/pt';
+const t = pt.nav;
+---
+<header class="hdr" data-hdr>
+  <div class="hdr__in">
+    <a href="#topo" class="hdr__logo" aria-label="Rebrotar, início">
+      <Logo variant="horizontal" tone="dark" decorative class="hdr__logo-dark" />
+      <Logo variant="horizontal" tone="light" decorative class="hdr__logo-light" />
+    </a>
+    <nav class="hdr__nav" aria-label="Principal">
+      <ul>{t.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}</ul>
+    </nav>
+    <a href="#participe" class="btn btn--broto hdr__cta">{t.cta}</a>
+    <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
+      <span class="sr-only">{t.menu}</span><i></i><i></i><i></i>
+    </button>
+  </div>
+</header>
+
+<div class="menu on-dark" id="menu" hidden data-menu>
+  <nav aria-label="Menu">
+    <ol>
+      {t.items.map((i, n) => <li><a href={i.href}><span class="mono">0{n + 1}</span><span class="display">{i.label}</span></a></li>)}
+      <li><a href="#participe"><span class="mono">0{t.items.length + 1}</span><span class="display layers">{t.cta}</span></a></li>
+    </ol>
+  </nav>
+</div>
+
+<script>
+  const hdr = document.querySelector<HTMLElement>('[data-hdr]')!;
+  let lastY = 0;
+  const onScroll = () => {
+    const y = window.scrollY;
+    hdr.classList.toggle('is-scrolled', y > 40);
+    hdr.classList.toggle('is-light', document.body.dataset.theme === 'light');
+    hdr.classList.toggle('is-hidden', y > 400 && y > lastY && !document.body.classList.contains('menu-open') && !hdr.contains(document.activeElement));
+    lastY = y;
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  hdr.addEventListener('focusin', () => hdr.classList.remove('is-hidden'));
+  onScroll();
+
+  // header tone follows the section under it
+  const sections = document.querySelectorAll<HTMLElement>('[data-tone]');
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) hdr.dataset.tone = (e.target as HTMLElement).dataset.tone!;
+  }, { rootMargin: '-34px 0px -95% 0px' });
+  sections.forEach((s) => io.observe(s));
+
+  // mark the nav link of the section in view (aria-current)
+  const links = [...hdr.querySelectorAll<HTMLAnchorElement>('.hdr__nav a')];
+  const targets = [...document.querySelectorAll<HTMLElement>('main section[id]')]; // every section, so links clear outside nav sections
+  const spy = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      links.forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === `#${e.target.id}`));
+    }
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  targets.forEach((t) => spy.observe(t));
+
+  // mobile menu
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]')!;
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+  const setOpen = (open: boolean) => {
+    btn.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('menu-open', open);
+    document.querySelectorAll('main, footer, .hdr__logo, .hdr__cta').forEach((el) => ((el as HTMLElement).inert = open));
+    if (open) { menu.hidden = false; requestAnimationFrame(() => { menu.classList.add('is-open'); menu.querySelector('a')?.focus(); }); window.__rbLenis?.stop(); }
+    else { menu.classList.remove('is-open'); window.__rbLenis?.start(); setTimeout(() => { if (!menu.classList.contains('is-open')) menu.hidden = true; }, 500); }
+  };
+  btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { setOpen(false); btn.focus(); } });
+</script>
+
+<style>
+  .hdr { position: fixed; inset: 0 0 auto; z-index: 60; transition: transform .5s var(--ease-out), background .4s, color .4s; color: var(--papel); }
+  .hdr__in { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; height: 76px; display: flex; align-items: center; gap: 2rem; }
+  .hdr.is-scrolled { background: color-mix(in srgb, var(--floresta) 82%, transparent); backdrop-filter: blur(14px) saturate(1.2); }
+  .hdr[data-tone='light'].is-scrolled { background: color-mix(in srgb, var(--papel) 86%, transparent); color: var(--floresta); box-shadow: 0 1px 0 var(--papel-3); }
+  .hdr.is-hidden { transform: translateY(-100%); }
+  .hdr__logo { display: block; }
+  .hdr__logo :global(svg) { height: 30px; width: auto; }
+  .hdr__logo :global(.hdr__logo-light) { display: none; }
+  .hdr[data-tone='light'].is-scrolled .hdr__logo :global(.hdr__logo-dark) { display: none; }
+  .hdr[data-tone='light'].is-scrolled .hdr__logo :global(.hdr__logo-light) { display: block; }
+  .hdr__nav { margin-left: auto; }
+  .hdr__nav ul { display: flex; gap: 2rem; list-style: none; padding: 0; }
+  .hdr__nav a { text-decoration: none; font-weight: 500; font-size: .95rem; position: relative; padding: .4em 0; }
+  .hdr__nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: repeating-linear-gradient(to right, currentColor 0 4px, transparent 4px 6px); transform: scaleX(0); transform-origin: left; transition: transform var(--d-med) var(--ease-print); }
+  .hdr__nav a:hover::after, .hdr__nav a[aria-current]::after { transform: scaleX(1); }
+  .hdr__nav a[aria-current] { color: var(--broto); }
+  .hdr[data-tone='light'].is-scrolled .hdr__nav a[aria-current] { color: var(--folha-ink); }
+  .hdr__cta { padding: .75em 1.25em; font-size: .92rem; }
+  .hdr__burger { display: none; width: 46px; height: 46px; border-radius: 50%; position: relative; color: inherit; }
+  .hdr__burger i { position: absolute; left: 13px; right: 13px; height: 2.5px; border-radius: 2px; background: currentColor; transition: transform .4s var(--ease-out), opacity .2s; }
+  .hdr__burger i:nth-of-type(1) { top: 16px; } .hdr__burger i:nth-of-type(2) { top: 22px; } .hdr__burger i:nth-of-type(3) { top: 28px; }
+  :global(.menu-open) .hdr__burger i:nth-of-type(1) { transform: translateY(6px) rotate(45deg); }
+  :global(.menu-open) .hdr__burger i:nth-of-type(2) { opacity: 0; }
+  :global(.menu-open) .hdr__burger i:nth-of-type(3) { transform: translateY(-6px) rotate(-45deg); }
+  :global(.menu-open) .hdr { color: var(--papel); background: transparent; box-shadow: none; transform: none; }
+  :global(.menu-open) .hdr .hdr__logo :global(.hdr__logo-dark) { display: block; }
+  :global(.menu-open) .hdr .hdr__logo :global(.hdr__logo-light) { display: none; }
+  @media (max-width: 900px) {
+    .hdr__nav { display: none; }
+    .hdr__cta { margin-left: auto; }
+    .hdr__burger { display: block; }
+  }
+  @media (max-width: 420px) { .hdr__cta { display: none; } .hdr__burger { margin-left: auto; } }
+
+  .menu { position: fixed; inset: 0; z-index: 55; display: grid; align-content: center; padding: 6rem var(--gutter) 3rem;
+    clip-path: inset(0 0 100% 0); transition: clip-path .6s var(--ease-print); }
+  .menu.is-open { clip-path: inset(0 0 0 0); }
+  .menu ol { list-style: none; padding: 0; display: grid; gap: .4rem; }
+  .menu a { display: flex; align-items: baseline; gap: 1rem; text-decoration: none; padding: .35rem 0; }
+  .menu .mono { color: var(--broto); }
+  .menu .display { font-size: clamp(2.4rem, 10vw, 4rem); }
+  .menu li { opacity: 0; transform: translateY(24px); transition: opacity .5s, transform .6s var(--ease-out); }
+  .menu.is-open li { opacity: 1; transform: none; }
+  .menu.is-open li:nth-child(2) { transition-delay: .05s; } .menu.is-open li:nth-child(3) { transition-delay: .1s; }
+  .menu.is-open li:nth-child(4) { transition-delay: .15s; } .menu.is-open li:nth-child(5) { transition-delay: .2s; }
+</style>

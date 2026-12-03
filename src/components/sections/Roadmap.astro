@@ -1,0 +1,62 @@
+---
+import { pt } from '../../i18n/pt';
+const t = pt.roadmap;
+const nowIdx = t.steps.findIndex((s) => s.state === 'now');
+---
+<section class="road" id="roadmap" data-tone="light" aria-labelledby="road-title">
+  <div class="container">
+    <header class="road__head">
+      <p class="mono eyebrow" data-reveal>{t.eyebrow}</p>
+      <h2 class="display road__title" id="road-title" data-split>{t.title}</h2>
+    </header>
+    <ol class="road__line" data-road style={`--now:${nowIdx}; --n:${t.steps.length}`}>
+      <span class="road__track" aria-hidden="true"><span class="road__fill" data-road-fill></span></span>
+      {t.steps.map((s, i) => (
+        <li class={`road__step is-${s.state}`} aria-current={s.state === 'now' ? 'step' : undefined}>
+          <span class="road__node" aria-hidden="true"></span>
+          {s.state === 'now' && <span class="mono road__now">{t.now}</span>}
+          <span class="mono road__i">0{i + 1}</span>
+          <h3 class="display">{s.k}</h3>
+          <p>{s.v}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { gsap, reduced } from '../../scripts/motion';
+  const fill = document.querySelector<HTMLElement>('[data-road-fill]');
+  if (fill && !reduced) {
+    const vertical = matchMedia('(max-width: 860px)').matches;
+    gsap.from(fill, { [vertical ? 'scaleY' : 'scaleX']: 0, duration: 1.6, ease: 'power3.inOut', scrollTrigger: { trigger: '[data-road]', start: 'top 75%', once: true } });
+  }
+</script>
+
+<style>
+  .road { padding: var(--section) 0; background: var(--papel); }
+  .eyebrow { color: var(--solar-ink); }
+  .road__head { display: grid; gap: 1.25rem; margin-bottom: 4rem; }
+  .road__title { font-size: var(--t-h1); max-width: 13ch; }
+  .road__line { position: relative; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 1.5rem; }
+  .road__track { position: absolute; left: 0; right: 0; top: 11px; height: 4px; border-radius: 99px; background: repeating-linear-gradient(to right, var(--papel-3) 0 8px, transparent 8px 12px); }
+  .road__fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc((var(--now) + .5) / var(--n) * 100%); background: repeating-linear-gradient(to right, var(--folha) 0 8px, transparent 8px 12px); transform-origin: left; border-radius: 99px; }
+  .road__step { position: relative; padding-top: 3rem; }
+  .road__node { position: absolute; top: 0; left: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--papel); box-shadow: inset 0 0 0 3px var(--papel-3); }
+  .is-done .road__node { background: var(--folha); box-shadow: none; }
+  .is-done .road__node::after { content: '✓'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--papel); font-size: .8rem; font-weight: 700; }
+  .is-now .road__node { background: var(--solar); box-shadow: 0 0 0 0 rgb(255 106 61 / .5); animation: ping 2s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 16px rgb(255 106 61 / 0); } 100% { box-shadow: 0 0 0 0 rgb(255 106 61 / 0); } }
+  .road__now { position: absolute; top: -1.6rem; left: 0; white-space: nowrap; color: var(--solar-ink); font-size: .66rem; }
+  .road__i { display: block; color: var(--solar-ink); font-size: .68rem; margin-bottom: .5rem; }
+  .road__step h3 { font-size: var(--t-h3); }
+  .road__step p { margin-top: .5rem; font-size: .95rem; opacity: .75; max-width: 26ch; }
+  .is-next h3, .is-later h3, .is-next p, .is-later p { color: #56655D; opacity: 1; }
+  @media (max-width: 860px) {
+    .road__line { grid-template-columns: 1fr; gap: 2rem; padding-left: 3rem; }
+    .road__track { left: 11px; right: auto; top: 0; bottom: 0; width: 4px; height: auto; background: repeating-linear-gradient(to bottom, var(--papel-3) 0 8px, transparent 8px 12px); }
+    .road__fill { width: 100%; height: calc((var(--now) + .5) / var(--n) * 100%); bottom: auto; background: repeating-linear-gradient(to bottom, var(--folha) 0 8px, transparent 8px 12px); transform-origin: top; }
+    .road__step { padding-top: 0; }
+    .road__node { left: -3rem; }
+  }
+</style>

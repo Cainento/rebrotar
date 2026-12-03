@@ -1,0 +1,62 @@
+---
+import Logo from '../brand/Logo.astro';
+import { pt } from '../../i18n/pt';
+const t = pt.manifesto;
+const text = t.lines.join(' ');
+// split into words, marking the highlighted phrases
+const marks = t.highlight.flatMap((h) => h.split(' '));
+const words = text.split(' ').map((w) => ({ w, hot: marks.some((m) => w.replace(/[.,]/g, '') === m.replace(/[.,]/g, '')) }));
+---
+<section class="mani on-dark" id="manifesto" data-tone="dark" aria-labelledby="mani-title">
+  <div class="mani__pin" data-mani>
+    <div class="container mani__in">
+      <p class="mono eyebrow" id="mani-title">{t.eyebrow}</p>
+      <p class="mani__text display">
+        <span class="sr-only">{text}</span>
+        {words.map((x) => <span class:list={['w', x.hot && 'hot']} aria-hidden="true">{x.w} </span>)}
+      </p>
+      <p class="mani__close display"><span class="layers">{t.close}</span></p>
+      <Logo variant="symbol" tone="dark" decorative class="mani__sym" />
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, reduced } from '../../scripts/motion';
+  const root = document.querySelector<HTMLElement>('[data-mani]')!;
+  const words = root.querySelectorAll<HTMLElement>('.w');
+  const close = root.querySelector('.mani__close');
+  const sym = root.querySelector('.mani__sym');
+  if (!reduced) {
+    const mm = gsap.matchMedia();
+    mm.add({ desk: '(min-width: 861px)', mob: '(max-width: 860px)' }, (ctx) => {
+      const desk = ctx.conditions!.desk;
+      gsap.set(words, { opacity: 0.14 });
+      gsap.set([close, sym], { autoAlpha: 0, y: 30 });
+      const tl = gsap.timeline({
+        scrollTrigger: desk
+          ? { trigger: root, start: 'top top', end: () => `+=${innerHeight * 2.4}`, scrub: 0.5, pin: true }
+          : { trigger: root, start: 'top 70%', end: 'bottom 60%', scrub: 0.5 },
+      });
+      tl.to(words, { opacity: 1, stagger: 0.1, duration: 0.4, ease: 'none' })
+        .to(close, { autoAlpha: 1, y: 0, duration: 1.2 }, '+=0.2')
+        .to(sym, { autoAlpha: 1, y: 0, duration: 1 }, '<0.3');
+    });
+  }
+</script>
+
+<style>
+  .mani { background: var(--floresta); }
+  .mani__pin { min-height: 100svh; display: grid; align-items: center; padding: clamp(4.5rem, 9svh, 6rem) 0 clamp(2rem, 5svh, 4rem); }
+  @media (max-width: 860px) { .mani__pin { padding: var(--section) 0; } }
+  .mani__in { position: relative; display: grid; gap: clamp(1.25rem, 3svh, 2rem); }
+  .eyebrow { color: var(--broto); }
+  .mani__text { font-size: min(clamp(1.7rem, 1rem + 2.4vw, 3.4rem), 4.6svh); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; max-width: 30ch; }
+  @media (max-width: 860px) { .mani__text { font-size: clamp(1.6rem, 1rem + 2.6vw, 2.4rem); } }
+  .w { transition: color .3s; }
+  .w.hot { color: var(--broto); }
+  .mani__close { font-size: min(var(--t-h2), 5.4svh); max-width: 24ch; }
+  .mani__close .layers { --lp: .1em; --lg: .03em; }
+  :global(.mani__sym) { position: absolute; right: 0; bottom: 0; width: clamp(80px, 12vw, 170px); }
+  @media (max-width: 860px) { :global(.mani__sym) { position: static; } }
+</style>

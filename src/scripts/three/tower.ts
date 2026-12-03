@@ -1,0 +1,303 @@
+// Hero 3D: a stylized Rebrotar hydroponic tower that "prints" itself, then grows.
+// Stylized brand model — replace with the real Torre Rebrotar GLB once it exists.
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+
+const COL = {
+  papel: new THREE.Color('#EFE8D6'),
+  sol: new THREE.Color('#FFB938'),
+  solar: new THREE.Color('#FF6A3D'),
+  broto: new THREE.Color('#C3E14B'),
+  folha: new THREE.Color('#3E9B4F'),
+  agua: new THREE.Color('#7FD3DE'),
+  floresta: new THREE.Color('#0F2E28'),
+};
+
+const R = 0.44;           // column radius
+const Y0 = 0.82;          // column start (top of reservoir)
+const Y1 = 6.1;           // column end
+const LAYER = 0.052;      // layer height
+const T_COLUMN = [0.45, 2.9]; // print time window (s)
+
+const easeOutBack = (t: number) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+
+// seeded random so every visit builds the same plant
+let seed = 7;
+const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+function leafGeometry(len: number, width: number, bend: number, cup: number) {
+  const nu = 10, nv = 6, pos: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= nu; i++) {
+    const u = i / nu, w = width * Math.sin(Math.PI * Math.pow(u, 0.75)) * 0.5;
+    for (let j = 0; j <= nv; j++) {
+      const v = (j / nv) * 2 - 1;
+      pos.push(v * w, u * len, bend * u * u * len + cup * v * v * w);
+    }
+  }
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+    const a = i * (nv + 1) + j, b = a + nv + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+function plant(size: number, leaves: number, mats: THREE.Material[]) {
+  const group = new THREE.Group();
+  for (let i = 0; i < leaves; i++) {
+    const a = (i / leaves) * Math.PI * 2 + rand() * 0.5;
+    const len = size * (0.7 + rand() * 0.5);
+    const geo = leafGeometry(len, len * 0.62, 0.35 + rand() * 0.3, 0.25);
+    const m = new THREE.Mesh(geo, mats[Math.floor(rand() * mats.length)]);
+    const pivot = new THREE.Group();
+    pivot.rotation.y = a;
+    m.rotation.x = 0.35 + rand() * 0.55; // tilt outwards
+    pivot.add(m);
+    group.add(pivot);
+  }
+  group.scale.setScalar(0.0001);
+  return group;
+}
+
+export interface TowerHandle { dispose(): void; setScroll(p: number): void; }
+
+export function mountTower(container: HTMLElement, opts: { reducedMotion?: boolean } = {}): TowerHandle {
+  const reduced = !!opts.reducedMotion;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+  camera.position.set(0, 4.4, 18.5);
+  const target = new THREE.Vector3(0, 3.5, 0);
+
+  // light: warm sun from behind, soft sky, cool fill
+  scene.add(new THREE.HemisphereLight('#FFE9C2', '#0F2E28', 1.1));
+  const key = new THREE.DirectionalLight('#FFF4E0', 2.2); key.position.set(-5, 8, 7); scene.add(key);
+  const rim = new THREE.DirectionalLight('#FFB938', 3.2); rim.position.set(6, 5, -6); scene.add(rim);
+  const fill = new THREE.DirectionalLight('#7FD3DE', 0.6); fill.position.set(4, 1, 6); scene.add(fill);
+
+  const tower = new THREE.Group();
+  scene.add(tower);
+
+  // reservoir (the recycled-plastic end of the story: warm)
+  const resMat = new THREE.MeshStandardMaterial({ color: COL.solar, roughness: 0.55, metalness: 0.0 });
+  const reservoir = new THREE.Mesh(new RoundedBoxGeometry(2.3, 0.8, 2.3, 4, 0.14), resMat);
+  reservoir.position.y = 0.4;
+  tower.add(reservoir);
+  const lid = new THREE.Mesh(new RoundedBoxGeometry(2.42, 0.12, 2.42, 3, 0.05), new THREE.MeshStandardMaterial({ color: COL.sol, roughness: 0.5 }));
+  lid.position.y = 0.84;
+  tower.add(lid);
+  reservoir.scale.setScalar(0.0001); lid.scale.setScalar(0.0001);
+
+  // printed column: one instance per layer
+  const n = Math.round((Y1 - Y0) / LAYER);
+  const ringGeo = new THREE.CylinderGeometry(R, R, LAYER * 0.86, 40, 1, false);
+  ringGeo.translate(0, LAYER * 0.43, 0);
+  const ringMat = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.0 });
+  const rings = new THREE.InstancedMesh(ringGeo, ringMat, n);
+  const dummy = new THREE.Object3D();
+  const tmpC = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    tmpC.copy(COL.sol).lerp(COL.papel, clamp01(t * 3.2)); // warm at the base, paper above
+    rings.setColorAt(i, tmpC);
+  }
+  tower.add(rings);
+  const ringScale = new Float32Array(n);
+  let ringsInit = false;
+  const ringJitter = Float32Array.from({ length: n }, () => 1 + (rand() - 0.5) * 0.012);
+
+  // nozzle: glowing point that lays the layers
+  const nozzle = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), new THREE.MeshBasicMaterial({ color: '#FFD27A' }));
+  const nozzleLight = new THREE.PointLight('#FFB938', 0, 3, 2);
+  nozzle.add(nozzleLight);
+  tower.add(nozzle);
+
+  // pods + plants
+  const podMat = new THREE.MeshStandardMaterial({ color: COL.papel, roughness: 0.45, side: THREE.DoubleSide });
+  const leafMats = [
+    new THREE.MeshStandardMaterial({ color: COL.broto, roughness: 0.6, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ color: new THREE.Color('#9BCB3F'), roughness: 0.6, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ color: COL.folha, roughness: 0.6, side: THREE.DoubleSide }),
+  ];
+  const cupGeo = new THREE.LatheGeometry([new THREE.Vector2(0.001, 0), new THREE.Vector2(0.13, 0.02), new THREE.Vector2(0.21, 0.34), new THREE.Vector2(0.24, 0.36)], 28);
+  type Pod = { pod: THREE.Group; plant: THREE.Group; y: number; tGrow: number };
+  const pods: Pod[] = [];
+  const levels = [1.5, 2.55, 3.6, 4.65];
+  levels.forEach((y, li) => {
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * Math.PI * 2 + li * (Math.PI / 3);
+      const holder = new THREE.Group();
+      holder.position.set(Math.cos(a) * (R - 0.04), y, Math.sin(a) * (R - 0.04));
+      holder.rotation.y = -a + Math.PI / 2;
+      const pod = new THREE.Group();
+      const cup = new THREE.Mesh(cupGeo, podMat);
+      cup.rotation.x = 0.75; // tilt outward and up
+      pod.add(cup);
+      pod.scale.setScalar(0.0001);
+      holder.add(pod);
+      const p = plant(0.62, 7, leafMats);
+      p.position.set(0, 0.28, 0.2);
+      p.rotation.x = 0.55;
+      holder.add(p);
+      tower.add(holder);
+      pods.push({ pod, plant: p, y, tGrow: 3.0 + li * 0.18 + k * 0.08 });
+    }
+  });
+  const top = plant(1.05, 9, leafMats);
+  top.position.y = Y1 + 0.05;
+  tower.add(top);
+  const topGrow = 3.9;
+
+  // water mist falling along the column
+  const dropCount = 70;
+  const dropGeo = new THREE.BufferGeometry();
+  const dropPos = new Float32Array(dropCount * 3);
+  const dropSpeed = new Float32Array(dropCount);
+  for (let i = 0; i < dropCount; i++) {
+    const a = rand() * Math.PI * 2, r = R + 0.25 + rand() * 0.7;
+    dropPos.set([Math.cos(a) * r, Y0 + rand() * (Y1 - Y0), Math.sin(a) * r], i * 3);
+    dropSpeed[i] = 0.4 + rand() * 0.7;
+  }
+  dropGeo.setAttribute('position', new THREE.BufferAttribute(dropPos, 3));
+  const drops = new THREE.Points(dropGeo, new THREE.PointsMaterial({ color: COL.agua, size: 0.045, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  tower.add(drops);
+
+  // ---------- sizing ----------
+  const resize = () => {
+    const w = container.clientWidth, h = container.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    // keep the tower framed on narrow screens
+    camera.fov = w / h < 0.8 ? 34 : 28;
+    camera.updateProjectionMatrix();
+  };
+  const ro = new ResizeObserver(resize);
+  ro.observe(container);
+  resize();
+
+  // ---------- interaction ----------
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  const onMove = (e: PointerEvent) => {
+    pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
+  };
+  window.addEventListener('pointermove', onMove, { passive: true });
+  let scroll = 0;
+
+  // ---------- loop ----------
+  let visible = true, raf = 0, last = performance.now(), t = reduced ? 99 : 0, spin = 0.6;
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) loop(); }, { threshold: 0 });
+  io.observe(container);
+  const onVis = () => { if (!document.hidden) { last = performance.now(); loop(); } };
+  document.addEventListener('visibilitychange', onVis);
+
+  function update(dt: number) {
+    t += dt;
+    // reservoir pops in
+    const tb = easeOutBack(clamp01(t / 0.55));
+    reservoir.scale.setScalar(Math.max(tb, 0.0001));
+    lid.scale.setScalar(Math.max(easeOutBack(clamp01((t - 0.2) / 0.45)), 0.0001));
+
+    // column prints layer by layer
+    const pt = clamp01((t - T_COLUMN[0]) / (T_COLUMN[1] - T_COLUMN[0]));
+    const head = pt * n;
+    for (let i = 0; i < n; i++) {
+      const s = clamp01(head - i);
+      if (ringsInit && s === ringScale[i]) continue;
+      ringScale[i] = s;
+      dummy.position.set(0, Y0 + i * LAYER, 0);
+      const r = s === 0 ? 0.0001 : ringJitter[i] * (0.55 + 0.45 * easeOutCubic(s));
+      dummy.scale.set(r, s === 0 ? 0.0001 : 1, r);
+      dummy.updateMatrix();
+      rings.setMatrixAt(i, dummy.matrix);
+    }
+    ringsInit = true;
+    rings.instanceMatrix.needsUpdate = true;
+
+    // nozzle orbits the current layer
+    const printing = pt > 0 && pt < 1;
+    nozzle.visible = printing;
+    nozzleLight.intensity = printing ? 2.2 : 0;
+    if (printing) {
+      const a = t * 26;
+      nozzle.position.set(Math.cos(a) * R, Y0 + head * LAYER + 0.05, Math.sin(a) * R);
+    }
+
+    // pods appear as the print passes them; plants grow after
+    const headY = Y0 + head * LAYER;
+    for (const p of pods) {
+      const ps = headY > p.y ? easeOutBack(clamp01((headY - p.y) / 0.35)) : 0;
+      p.pod.scale.setScalar(Math.max(ps, 0.0001));
+      const g = easeOutBack(clamp01((t - p.tGrow) / 0.9));
+      p.plant.scale.setScalar(Math.max(g, 0.0001));
+    }
+    top.scale.setScalar(Math.max(easeOutBack(clamp01((t - topGrow) / 1.1)), 0.0001));
+
+    // mist once the plants are in
+    const mist = clamp01((t - 4.2) / 1.2);
+    (drops.material as THREE.PointsMaterial).opacity = mist * 0.85;
+    if (mist > 0) {
+      for (let i = 0; i < dropCount; i++) {
+        let y = dropPos[i * 3 + 1] - dropSpeed[i] * dt;
+        if (y < Y0) y = Y1;
+        dropPos[i * 3 + 1] = y;
+      }
+      dropGeo.attributes.position.needsUpdate = true;
+    }
+
+    // idle motion
+    spin = THREE.MathUtils.lerp(spin, t < T_COLUMN[1] ? 0.55 : 0.16, 0.02);
+    tower.rotation.y += dt * (reduced ? 0 : spin);
+    pointer.x += (pointer.tx - pointer.x) * 0.05;
+    pointer.y += (pointer.ty - pointer.y) * 0.05;
+    tower.rotation.x = pointer.y * 0.06;
+    tower.rotation.z = -pointer.x * 0.04;
+    camera.position.x = pointer.x * 0.9;
+    camera.position.y = 4.4 + scroll * 2.5;
+    camera.lookAt(target.x, target.y + scroll * 1.2, target.z);
+  }
+
+  function loop() {
+    cancelAnimationFrame(raf);
+    if (!visible || document.hidden) return;
+    raf = requestAnimationFrame(loop);
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    renderer.render(scene, camera);
+  }
+  update(0);
+  renderer.render(scene, camera);
+  loop();
+
+  return {
+    setScroll(p: number) { scroll = p; },
+    dispose() {
+      cancelAnimationFrame(raf);
+      io.disconnect(); ro.disconnect();
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('visibilitychange', onVis);
+      renderer.dispose();
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        m.geometry?.dispose?.();
+        const mat = m.material as THREE.Material | THREE.Material[] | undefined;
+        if (Array.isArray(mat)) mat.forEach((x) => x.dispose()); else mat?.dispose?.();
+      });
+      renderer.domElement.remove();
+    },
+  };
+}

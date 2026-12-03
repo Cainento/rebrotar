@@ -1,0 +1,39 @@
+---
+import Logo from './brand/Logo.astro';
+import { pt } from '../i18n/pt';
+import { SITE, whatsappLink } from '../config';
+const t = pt.footer;
+---
+<footer class="foot on-dark" data-tone="dark">
+  <div class="container">
+    <div class="foot__top">
+      <p class="display foot__tag">{t.tagline}</p>
+      <ul class="foot__links">
+        <li><a href={whatsappLink()} target="_blank" rel="noopener">WhatsApp ↗</a></li>
+        {SITE.social.instagram && <li><a href={SITE.social.instagram} target="_blank" rel="noopener">Instagram ↗</a></li>}
+        {SITE.contact.email && <li><a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a></li>}
+        <li><a href="/marca">{t.brand}</a></li>
+        <li><a href="/privacidade">{t.privacy}</a></li>
+      </ul>
+    </div>
+    <Logo variant="horizontal" tone="dark" animated class="foot__mark" />
+    <div class="foot__bottom mono">
+      <span>{SITE.address.city} – {SITE.address.state}</span>
+      <span>{t.made}</span>
+      <a href="#topo">{t.top} ↑</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot { padding: clamp(4rem, 8vw, 7rem) 0 2rem; background: var(--floresta); border-top: 1px solid var(--floresta-3); }
+  .foot__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem; align-items: flex-start; }
+  .foot__tag { font-size: var(--t-h2); max-width: 14ch; }
+  .foot__links { list-style: none; padding: 0; display: grid; gap: .6rem; text-align: right; }
+  .foot__links a { text-decoration: none; opacity: .8; transition: opacity .2s, color .2s; }
+  .foot__links a:hover { opacity: 1; color: var(--broto); }
+  :global(.foot__mark) { width: 100%; margin: clamp(3rem, 8vw, 6rem) 0 2rem; }
+  .foot__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; font-size: .64rem; opacity: .6; padding-top: 1.5rem; border-top: 1px solid var(--floresta-3); }
+  .foot__bottom a { text-decoration: none; }
+  @media (max-width: 640px) { .foot__links { text-align: left; } }
+</style>

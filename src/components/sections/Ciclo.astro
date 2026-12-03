@@ -1,0 +1,151 @@
+---
+import brand from '../../generated/brand.json';
+import { pt } from '../../i18n/pt';
+import { uniqueIds } from '../../lib/svg';
+const t = pt.ciclo;
+const scenes = brand.scenes as Record<string, string>;
+// 5 nodes on the open ring (gap at the top-right, like the logo's open cycle)
+const R = 46, start = -60, sweep = 300;
+const nodes = t.steps.map((_, i) => {
+  const a = ((start + (sweep * i) / (t.steps.length - 1)) * Math.PI) / 180;
+  return { x: 50 + R * Math.cos(a), y: 50 + R * Math.sin(a) };
+});
+const arcLen = (2 * Math.PI * R * sweep) / 360;
+const a0 = (start * Math.PI) / 180, a1 = ((start + sweep) * Math.PI) / 180;
+const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 1 ${50 + R * Math.cos(a1)} ${50 + R * Math.sin(a1)}`;
+---
+<section class="ciclo on-dark" id="ciclo" data-tone="dark" aria-labelledby="ciclo-title">
+  <div class="container ciclo__intro">
+    <p class="mono eyebrow" data-reveal>{t.eyebrow}</p>
+    <h2 class="display ciclo__title" id="ciclo-title" data-split>{t.title}</h2>
+    <p class="lead ciclo__lead" data-reveal>{t.lead}</p>
+  </div>
+
+  <div class="ciclo__pin" data-ciclo>
+    <div class="container ciclo__grid">
+      <ol class="ciclo__steps">
+        {t.steps.map((s, i) => (
+          <li data-step={i} class:list={['step', i === 0 && 'is-active']}>
+            <div class="step__scene-m" aria-hidden="true"><svg viewBox="0 0 120 120" set:html={uniqueIds(scenes[s.k], "m")} /></div>
+            <span class="mono step__n">{s.n}</span>
+            <div>
+              <h3 class="display step__title">{s.title}</h3>
+              <p class="step__text">{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div class="ciclo__stage" aria-hidden="true">
+        <svg class="ring" viewBox="0 0 100 100">
+          <path d={arcD} class="ring__track" />
+          <path d={arcD} class="ring__fill" style={`stroke-dasharray:${arcLen};stroke-dashoffset:${arcLen}`} data-ring={arcLen} />
+          {nodes.map((n, i) => <g class:list={['node', i === 0 && 'is-on']} data-node={i}><circle cx={n.x} cy={n.y} r="3.4" /><text x={n.x} y={n.y + 1.1}>{i + 1}</text></g>)}
+        </svg>
+        <div class="scenes">
+          {t.steps.map((s, i) => <svg class="scene" data-scene={i} viewBox="0 0 120 120" set:html={uniqueIds(scenes[s.k], "d")} />)}
+        </div>
+        <p class="ciclo__loop mono">O ciclo se replica ↻</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, reduced } from '../../scripts/motion';
+
+  const root = document.querySelector<HTMLElement>('[data-ciclo]')!;
+  const scenes = [...root.querySelectorAll<SVGElement>('[data-scene]')];
+  const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+  const nodes = [...root.querySelectorAll<SVGGElement>('[data-node]')];
+  const fill = root.querySelector<SVGPathElement>('[data-ring]')!;
+  const len = +fill.dataset.ring!;
+  const bands = (s: Element) => [...s.querySelectorAll('rect')];
+
+  // each band sweeps like a print head: alternate origins
+  scenes.forEach((s) => bands(s).forEach((r, i) => r.setAttribute('style', `transform-box:fill-box;transform-origin:${i % 2 ? '100%' : '0'} 50%`)));
+
+  const setActive = (i: number) => {
+    steps.forEach((s, k) => s.classList.toggle('is-active', k === i));
+    nodes.forEach((n, k) => n.classList.toggle('is-on', k <= i));
+  };
+
+  const mm = gsap.matchMedia();
+
+  mm.add('(min-width: 961px) and (prefers-reduced-motion: no-preference)', () => {
+    scenes.forEach((s, i) => { gsap.set(s, { autoAlpha: 1 }); if (i > 0) gsap.set(bands(s), { scaleX: 0 }); });
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: root, start: 'top top', end: () => `+=${innerHeight * 4}`, scrub: 0.6, pin: true, anticipatePin: 1,
+        onUpdate: (st) => setActive(Math.min(steps.length - 1, Math.floor(st.progress * steps.length * 0.999))),
+      },
+    });
+    tl.to(fill, { strokeDashoffset: 0, duration: scenes.length - 1 }, 0);
+    for (let i = 1; i < scenes.length; i++) {
+      const at = i - 0.55;
+      tl.to(bands(scenes[i - 1]).reverse(), { scaleX: 0, duration: 0.35, stagger: { each: 0.012 } }, at)
+        .to(bands(scenes[i]), { scaleX: 1, duration: 0.4, stagger: { each: 0.014 } }, at + 0.3);
+    }
+    tl.to({}, { duration: 0.4 });
+    return () => { gsap.set(scenes.flatMap(bands), { clearProps: 'transform' }); };
+  });
+
+  mm.add('(max-width: 960px), (prefers-reduced-motion: reduce)', () => {
+    gsap.set(fill, { strokeDashoffset: 0 });
+    nodes.forEach((n) => n.classList.add('is-on'));
+    if (reduced) return;
+    steps.forEach((step) => {
+      const b = [...step.querySelectorAll('.step__scene-m rect')];
+      b.forEach((r, i) => r.setAttribute('style', `transform-box:fill-box;transform-origin:${i % 2 ? '100%' : '0'} 50%`));
+      gsap.from(b, { scaleX: 0, duration: 0.5, ease: 'power2.out', stagger: 0.03, scrollTrigger: { trigger: step, start: 'top 75%', once: true } });
+    });
+  });
+</script>
+
+<style>
+  .ciclo { position: relative; padding-top: var(--section); background: var(--floresta); }
+  .eyebrow { color: var(--broto); }
+  .ciclo__intro { display: grid; gap: 1.25rem; }
+  .ciclo__title { font-size: var(--t-h1); max-width: 15ch; }
+  .ciclo__lead { max-width: 48ch; opacity: .8; }
+
+  .ciclo__pin { min-height: 100svh; display: grid; align-items: center; }
+  .ciclo__grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+
+  .ciclo__steps { list-style: none; padding: 0; display: grid; gap: .4rem; }
+  .step { display: grid; grid-template-columns: auto 1fr; gap: 1.2rem; padding: 1.1rem 1.25rem; border-radius: var(--r-m); opacity: .38; transition: opacity .5s, background .5s; }
+  .step.is-active { opacity: 1; background: var(--floresta-2); box-shadow: inset 3px 0 0 var(--broto); }
+  .step__n { color: var(--sol); padding-top: .35rem; }
+  .step__title { font-size: 1.55rem; line-height: 1.1; }
+  .step__text { margin-top: .5rem; font-size: .98rem; opacity: .8; max-height: 0; overflow: hidden; transition: max-height .6s var(--ease-out); }
+  .step.is-active .step__text { max-height: 9em; }
+  .step__scene-m { display: none; }
+
+  .ciclo__stage { position: relative; aspect-ratio: 1; width: min(100%, 72svh); justify-self: center; }
+  .ring { position: absolute; inset: 0; overflow: visible; }
+  .ring path { fill: none; stroke-linecap: round; }
+  .ring__track { stroke: var(--floresta-3); stroke-width: 1.6; stroke-dasharray: 1.6 1.2; }
+  .ring__fill { stroke: var(--broto); stroke-width: 1.6; }
+  .node circle { fill: var(--floresta); stroke: var(--floresta-3); stroke-width: .8; transition: fill .4s, stroke .4s; }
+  .node text { font: 600 3px var(--font-mono); text-anchor: middle; fill: var(--papel); opacity: .6; }
+  .node.is-on circle { fill: var(--broto); stroke: var(--broto); }
+  .node.is-on text { fill: var(--floresta); opacity: 1; }
+  .scenes { position: absolute; inset: 20%; }
+  .scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ciclo__loop { position: absolute; top: 3%; right: -2%; color: var(--broto); opacity: .8; }
+
+  @media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+    .scene:not(:first-child) { visibility: hidden; }
+  }
+  @media (max-width: 960px), (prefers-reduced-motion: reduce) {
+    .ciclo { padding-bottom: var(--section); }
+    .ciclo__pin { min-height: 0; margin-top: 3rem; }
+    .ciclo__grid { grid-template-columns: 1fr; }
+    .ciclo__stage { display: none; }
+    .step { opacity: 1; grid-template-columns: 88px 1fr; background: var(--floresta-2); box-shadow: none; padding: 1.25rem; align-items: center; }
+    .step__n { display: none; }
+    .step__scene-m { display: block; grid-row: span 1; }
+    .step__text { max-height: none; }
+  }
+</style>

@@ -1,0 +1,69 @@
+---
+import { pt } from '../../i18n/pt';
+const t = pt.aberto;
+---
+<section class="open on-dark" id="aberto" data-tone="dark" aria-labelledby="open-title">
+  <div class="open__grid-bg" aria-hidden="true"></div>
+  <div class="container">
+    <header class="open__head">
+      <p class="mono eyebrow" data-reveal>{t.eyebrow}</p>
+      <h2 class="display open__title" id="open-title" data-split>{t.title}</h2>
+      <p class="lead open__lead" data-reveal>{t.lead}</p>
+    </header>
+
+    <ul class="files">
+      {t.files.map((f, i) => (
+        <li class="file" data-reveal>
+          <div class="file__top">
+            <span class="mono file__ext">{f.k}</span>
+            <span class="mono file__soon">{t.soon}</span>
+          </div>
+          <div class="file__body">
+            <span class="mono file__path">torre-rebrotar/{['pecas', 'materiais', 'montagem', 'diario'][i]}/</span>
+            <h3 class="display">{f.title}</h3>
+            <p>{f.v}</p>
+          </div>
+          <div class="file__bar" aria-hidden="true"><i style={`--w:${[18, 32, 8, 46][i]}%`}></i></div>
+        </li>
+      ))}
+    </ul>
+
+    <div class="open__net" data-reveal>
+      <h3 class="display">{t.network.title}</h3>
+      <p>{t.network.text}</p>
+      <p class="mono open__lic">{t.license}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .open { position: relative; padding: var(--section) 0; background: var(--floresta); overflow: hidden; isolation: isolate; }
+  .open__grid-bg { position: absolute; inset: 0; z-index: -1; opacity: .07;
+    background-image: linear-gradient(var(--papel) 1px, transparent 1px), linear-gradient(90deg, var(--papel) 1px, transparent 1px);
+    background-size: 32px 32px; -webkit-mask-image: radial-gradient(ellipse at 70% 30%, #000, transparent 70%); mask-image: radial-gradient(ellipse at 70% 30%, #000, transparent 70%); }
+  .eyebrow { color: var(--broto); }
+  .open__head { display: grid; gap: 1.25rem; margin-bottom: 3.5rem; }
+  .open__title { font-size: var(--t-h1); max-width: 15ch; }
+  .open__lead { max-width: 50ch; opacity: .8; }
+
+  .files { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  @media (max-width: 1060px) { .files { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .files { grid-template-columns: 1fr; } }
+  .file { position: relative; background: var(--floresta-2); border: 1px solid var(--floresta-3); border-radius: var(--r-m) var(--r-m) var(--r-m) var(--r-m); padding: 1.4rem; display: grid; gap: 1.6rem; align-content: space-between; min-height: 260px; transition: transform .5s var(--ease-spring), border-color .3s; }
+  .file::before { content: ''; position: absolute; right: -1px; top: -1px; width: 28px; height: 28px; background: linear-gradient(225deg, var(--floresta) 50%, var(--floresta-3) 50%); border-radius: 0 var(--r-m) 0 6px; }
+  .file:hover { transform: translateY(-6px); border-color: var(--broto); }
+  .file__top { display: flex; justify-content: space-between; align-items: center; padding-right: 1.6rem; }
+  .file__ext { color: var(--floresta); background: var(--broto); padding: .3em .6em; border-radius: 4px; font-size: .64rem; }
+  .file__soon { font-size: .6rem; color: var(--sol); }
+  .file__path { font-size: .62rem; opacity: .5; text-transform: none; letter-spacing: .02em; }
+  .file h3 { font-size: 1.45rem; margin: .4rem 0 .5rem; }
+  .file p { font-size: .92rem; opacity: .75; }
+  .file__bar { height: 6px; border-radius: 99px; background: var(--floresta-3); overflow: hidden; }
+  .file__bar i { display: block; height: 100%; width: var(--w); background: repeating-linear-gradient(to right, var(--sol) 0 6px, transparent 6px 8px); }
+
+  .open__net { margin-top: 3.5rem; display: grid; grid-template-columns: 1fr 1.3fr; gap: 1rem 3rem; padding-top: 2.5rem; border-top: 1px solid var(--floresta-3); }
+  .open__net h3 { font-size: var(--t-h3); }
+  .open__net p { opacity: .8; }
+  .open__lic { grid-column: 2; font-size: .66rem; opacity: .55 !important; }
+  @media (max-width: 860px) { .open__net { grid-template-columns: 1fr; } .open__lic { grid-column: 1; } }
+</style>

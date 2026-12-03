@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Preloader from '../components/Preloader.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/sections/Hero.astro';
+import Problema from '../components/sections/Problema.astro';
+import Ciclo from '../components/sections/Ciclo.astro';
+import Prototipo from '../components/sections/Prototipo.astro';
+import Compromissos from '../components/sections/Compromissos.astro';
+import Aberto from '../components/sections/Aberto.astro';
+import Roadmap from '../components/sections/Roadmap.astro';
+import Manifesto from '../components/sections/Manifesto.astro';
+import Quem from '../components/sections/Quem.astro';
+import Participe from '../components/sections/Participe.astro';
+import Visite from '../components/sections/Visite.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'NGO',
+  name: SITE.name,
+  slogan: SITE.tagline,
+  description: SITE.description,
+  url: SITE.url,
+  logo: `${SITE.url}/icon-512.png`,
+  ...(SITE.contact.email ? { email: SITE.contact.email } : {}),
+  telephone: `+${SITE.contact.whatsapp}`,
+  address: { '@type': 'PostalAddress', streetAddress: SITE.address.street, addressLocality: SITE.address.city, addressRegion: SITE.address.state, addressCountry: 'BR' },
+};
+---
+<Base theme="dark">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
+  <a href="#conteudo" class="skip">Pular para o conteúdo</a>
+  <Preloader />
+  <Header />
+  <main id="conteudo" tabindex="-1">
+    <Hero />
+    <Problema />
+    <Ciclo />
+    <Prototipo />
+    <Compromissos />
+    <Aberto />
+    <Roadmap />
+    <Manifesto />
+    <Quem />
+    <Participe />
+    <Visite />
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import { initMotion } from '../scripts/motion';
+  initMotion();
+</script>
+
+<style>
+  .skip { position: fixed; left: 1rem; top: -100px; z-index: 300; background: var(--broto); color: var(--floresta); padding: .8rem 1.2rem; border-radius: var(--r-s); font-weight: 600; }
+  .skip:focus { top: 1rem; }
+</style>
