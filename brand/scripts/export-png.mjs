@@ -39,6 +39,24 @@ for (const [name, widths] of Object.entries(plan)) {
   for (const w of widths) write(OUT, `${name}-${w}.png`, png(s, w));
 }
 
+// "com fundo" versions: the same logo on its intended background, with clear space around it
+// (the transparent PNGs of the dark/white versions look empty in most image viewers)
+const BG = { '': C.papel, '-dark': C.floresta, '-white': C.floresta, '-floresta': '#FFFFFF' };
+const withBackground = (svgText, bg) => {
+  const [, vw, vh] = svgText.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number);
+  const pad = Math.round(Math.min(vw, vh) * 0.45);
+  const W = vw + pad * 2, H = vh + pad * 2;
+  const inner = svgText.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<title>[\s\S]*?<\/title>/, '');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${bg}"/><g transform="translate(${pad} ${pad})">${inner}</g></svg>`;
+};
+for (const base of ['rebrotar-horizontal', 'rebrotar-stacked', 'rebrotar-symbol']) {
+  for (const [suffix, bg] of Object.entries(BG)) {
+    const name = `${base}${suffix}`;
+    const w = Math.max(...plan[name]);
+    write(OUT, `${name}-fundo-${w}.png`, png(withBackground(read(`${name}.svg`), bg), w));
+  }
+}
+
 // app icons
 const fav = read('favicon.svg');
 const icoSizes = [16, 32, 48];

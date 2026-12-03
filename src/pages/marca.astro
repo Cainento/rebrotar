@@ -120,6 +120,7 @@ const nav = [
         <p class="mono sec__num">02 — Versões</p>
         <h2 class="display sec__title">Uma marca, oito jeitos de aparecer.</h2>
         <p class="lead sec__intro">Use a horizontal sempre que couber. A vertical e o símbolo existem para espaços quadrados, avatares e peças pequenas.</p>
+        <p class="sec__hint">SVG e PNG vêm <b>sem fundo</b> (transparentes), para aplicar sobre a cor certa. As versões escura e negativa são claras e parecem vazias num visualizador de imagens. Para usar como aparece aqui, baixe <b>PNG + fundo</b>.</p>
         <ul class="variants">
           {variants.map((v) => (
             <li class="variant">
@@ -130,7 +131,8 @@ const nav = [
                 <div><b>{v.name}</b><span>{v.note}</span></div>
                 <div class="dl">
                   <a href={`/marca/logo/${v.file}.svg`} download>SVG</a>
-                  <a href={`/marca/png/${v.file}-${v.png ?? 2400}.png`} download>PNG</a>
+                  <a href={`/marca/png/${v.file}-${v.png ?? 2400}.png`} download>PNG<span class="sr-only"> sem fundo</span></a>
+                  <a href={`/marca/png/${v.file}-fundo-${v.png ?? 2400}.png`} download>PNG + fundo</a>
                 </div>
               </div>
             </li>
@@ -396,10 +398,11 @@ const nav = [
   .variant__stage { aspect-ratio: 16/10; display: grid; place-items: center; padding: 2.5rem; }
   .variant__stage img { max-height: 100%; width: auto; max-width: 100%; }
   .bg-papel { background: var(--papel); } .bg-floresta { background: var(--floresta); } .bg-white { background: #fff; }
-  .variant__meta { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.25rem; }
+  .variant__meta { display: grid; gap: .8rem; padding: 1rem 1.25rem 1.2rem; }
   .variant__meta b { display: block; font-size: .95rem; }
   .variant__meta span { font-size: .82rem; color: #4F5E56; }
-  .dl { display: flex; gap: .4rem; }
+  .sec__hint { max-width: 62ch; margin: -1rem 0 2rem; font-size: .92rem; color: #4F5E56; }
+  .dl { display: flex; flex-wrap: wrap; gap: .4rem; }
   .dl a { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .08em; padding: .45em .8em; border-radius: 99px; border: 1.5px solid var(--floresta); text-decoration: none; transition: background var(--d-fast), color var(--d-fast); }
   .dl a:hover { background: var(--floresta); color: var(--papel); }
 
