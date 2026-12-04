@@ -13,6 +13,10 @@ Estudante de Engenharia de Software e maker. Entre o código e a impressora 3D, 
 > Frase: "Tecnologia não deveria ser privilégio. Deveria ser ferramenta."
 
 
-## Mayra Gabrilly — *(papel a definir)*
+## Mayra Gabrilly — Cofundadora
 
-*(bio pendente)*
+**Texto enviado (usado no site sem alterações):**
+
+Ativista social e estudante de Desenvolvimento de Sistemas, Mayra é movida pela vontade de transformar realidades. Como segundanista, começou a refletir sobre como a tecnologia, a sustentabilidade e a sociedade poderiam caminhar juntas na construção de um mundo mais inclusivo e acessível. Dessa inquietação surgiu a ideia de unir inovação e responsabilidade social, pensando em soluções que ampliem oportunidades, respeitem as diferenças e tornem a tecnologia uma ferramenta para todos.
+
+> Frase: "O futuro não deve ser apenas tecnológico, mas também inclusivo, consciente e acessível a todos."
