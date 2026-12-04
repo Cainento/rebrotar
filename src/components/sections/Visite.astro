@@ -50,7 +50,10 @@ const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a
     const [maplibregl, worker] = await Promise.all([
       import('maplibre-gl'),
       import('maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'), // bundled by Vite as an ES module worker
-      import('maplibre-gl/dist/maplibre-gl.css'),
+      import('maplibre-gl/dist/maplibre-gl.css?url').then((m) => new Promise((ok) => { // loaded with the map, never render-blocking
+        const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: m.default, onload: ok, onerror: ok });
+        document.head.append(l);
+      })),
     ]);
     maplibregl.setWorkerUrl(worker.default);
     const center: [number, number] = [Number(box.dataset.lng), Number(box.dataset.lat)];

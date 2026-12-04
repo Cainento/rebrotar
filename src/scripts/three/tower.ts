@@ -69,7 +69,7 @@ function plant(size: number, leaves: number, mats: THREE.Material[], out: Leaf[]
 
 export interface TowerHandle { dispose(): void; setScroll(p: number): void; }
 
-export function mountTower(container: HTMLElement, opts: { reducedMotion?: boolean } = {}): TowerHandle {
+export function mountTower(container: HTMLElement, opts: { reducedMotion?: boolean; onReady?: () => void } = {}): TowerHandle {
   const reduced = !!opts.reducedMotion;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
@@ -190,9 +190,11 @@ export function mountTower(container: HTMLElement, opts: { reducedMotion?: boole
   tower.add(drops);
 
   // ---------- sizing ----------
+  const view = { w: 1, h: 1 }; // cached: reading layout every frame would force reflows
   const resize = () => {
     const w = container.clientWidth, h = container.clientHeight;
     if (!w || !h) return;
+    view.w = w; view.h = h;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // keep the tower framed on narrow screens
@@ -251,7 +253,7 @@ export function mountTower(container: HTMLElement, opts: { reducedMotion?: boole
 
   const tipV = new THREE.Vector3();
   function rustle(dt: number, time: number) {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const { w, h } = view;
     const speed = Math.hypot(brush.vx, brush.vy);
     const active = brush.over && !drag.on && speed > 40 && performance.now() - brush.t < 120;
     const radius = Math.max(46, Math.min(w, h) * 0.075);
@@ -268,18 +270,20 @@ export function mountTower(container: HTMLElement, opts: { reducedMotion?: boole
           L.vz += -(brush.vx / (speed || 1)) * f * 0.35;
         }
       }
-      L.vx += (-k * L.ox - c * L.vx) * dt;
-      L.vz += (-k * L.oz - c * L.vz) * dt;
-      L.ox = THREE.MathUtils.clamp(L.ox + L.vx * dt, -0.9, 0.9);
-      L.oz = THREE.MathUtils.clamp(L.oz + L.vz * dt, -0.9, 0.9);
+      const moving = Math.abs(L.vx) + Math.abs(L.vz) + Math.abs(L.ox) + Math.abs(L.oz) > 1e-4;
+      if (moving) {
+        L.vx += (-k * L.ox - c * L.vx) * dt;
+        L.vz += (-k * L.oz - c * L.vz) * dt;
+        L.ox = THREE.MathUtils.clamp(L.ox + L.vx * dt, -0.9, 0.9);
+        L.oz = THREE.MathUtils.clamp(L.oz + L.vz * dt, -0.9, 0.9);
+      } else if (reduced) continue; // at rest and no idle sway: nothing to update
       const idle = reduced ? 0 : Math.sin(time * 1.7 + L.phase) * 0.035;
-      L.mesh.rotation.x = L.base + L.ox + idle;
-      L.mesh.rotation.z = L.oz + idle * 0.5;
+      L.mesh.rotation.set(L.base + L.ox + idle, 0, L.oz + idle * 0.5); // one update instead of two
     }
   }
 
   // ---------- loop ----------
-  let visible = true, raf = 0, last = performance.now(), t = reduced ? 99 : 0, spin = 0.6;
+  let ready = false, visible = true, raf = 0, last = performance.now(), t = reduced ? 99 : 0, spin = 0.6;
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) loop(); }, { threshold: 0 });
   io.observe(container);
   const onVis = () => { if (!document.hidden) { last = performance.now(); loop(); } };
@@ -358,7 +362,7 @@ export function mountTower(container: HTMLElement, opts: { reducedMotion?: boole
 
   function loop() {
     cancelAnimationFrame(raf);
-    if (!visible || document.hidden) return;
+    if (!ready || !visible || document.hidden) return;
     raf = requestAnimationFrame(loop);
     const now = performance.now();
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -366,9 +370,16 @@ export function mountTower(container: HTMLElement, opts: { reducedMotion?: boole
     update(dt);
     renderer.render(scene, camera);
   }
-  update(0);
-  renderer.render(scene, camera);
-  loop();
+  // compile every shader off the main thread where supported (KHR_parallel_shader_compile),
+  // so the tower never blocks the page; it starts printing once everything is ready
+  renderer.compileAsync(scene, camera).catch(() => {}).then(() => {
+    ready = true;
+    update(0);
+    renderer.render(scene, camera);
+    opts.onReady?.();
+    last = performance.now();
+    loop();
+  });
 
   return {
     setScroll(p: number) { scroll = p; },

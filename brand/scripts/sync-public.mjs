@@ -4,6 +4,25 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, C, symbolMarkup, horizontalBody, stackedBody, layered, explodedMarkup } from './logo-core.mjs';
 import { ICONS, SCENES } from './icons.mjs';
+import { Resvg } from '@resvg/resvg-js';
+
+// Trim each band of a cycle scene to the part of the shape it covers (and drop bands that miss it),
+// so the site's print animation can run the print head along real geometry without hit-testing in the browser.
+function trimBands(markup) {
+  const clip = markup.match(/<clipPath[^>]*>([\s\S]*?)<\/clipPath>/)?.[1];
+  if (!clip) return markup;
+  const S = 4, N = 120 * S;
+  const img = new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="${N}" height="${N}">${clip}</svg>`).render();
+  const px = img.pixels, w = img.width;
+  return markup.replace(/<rect x="0" y="([\d.]+)" width="120" height="([\d.]+)"([^>]*)\/>/g, (all, y, h, rest) => {
+    let x0 = Infinity, x1 = -Infinity;
+    for (let r = Math.max(0, Math.floor(+y * S)); r < Math.min(N, Math.ceil((+y + +h) * S)); r++)
+      for (let c = 0; c < w; c++) if (px[(r * w + c) * 4 + 3] > 8) { if (c < x0) x0 = c; if (c > x1) x1 = c; }
+    if (x1 < x0) return '';
+    const a = Math.max(0, x0 / S - 0.5), b = Math.min(120, (x1 + 1) / S + 0.5);
+    return `<rect x="${a.toFixed(2)}" y="${y}" width="${(b - a).toFixed(2)}" height="${h}"${rest}/>`;
+  });
+}
 
 const B = (...p) => path.join(ROOT, 'brand', ...p);
 const P = (...p) => path.join(ROOT, 'public', ...p);
@@ -67,7 +86,7 @@ fs.writeFileSync(path.join(gen, 'brand.json'), JSON.stringify({
     dark: lock(stackedBody, { symColor: 'ramp-dark', wordColor: C.papel, idPrefix: 'sd' }),
   },
   icons,
-  scenes: Object.fromEntries(Object.keys(SCENES).map(k => [k, layered(SCENES[k](), { color: 'ramp-dark', idPrefix: `sc-${k}`, center: false, bottom: 118 }).markup])),
+  scenes: Object.fromEntries(Object.keys(SCENES).map(k => [k, trimBands(layered(SCENES[k](), { color: 'ramp-dark', idPrefix: `sc-${k}`, center: false, bottom: 118 }).markup)])),
 }, null, 0));
 
 console.log('public synced: icons, manifest, og.png; wrote src/generated/brand.json');

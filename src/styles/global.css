@@ -105,9 +105,9 @@ body::before {
 .rbp-sym { transform-box: fill-box; transform-origin: 50% 100%; }
 .will-print .rbp-l { transform: scaleX(0); }
 .will-print .rbp-wm { opacity: 0; transform: translateX(-12px); }
-.is-printed .rbp-l { animation: rb-print .32s var(--ease-print) forwards; animation-delay: calc(var(--print-start, .15s) + var(--i) * 75ms); }
-.is-printed .rbp-sym { animation: rb-grow .9s var(--ease-spring) both; animation-delay: calc(var(--print-start, .15s) + 18 * 75ms); }
-.is-printed .rbp-wm { animation: rb-in .7s var(--ease-out) forwards; animation-delay: calc(var(--print-start, .15s) + 18 * 75ms + .2s); }
+.is-printed .rbp-l { animation: rb-print .32s var(--ease-print) forwards; animation-delay: calc(var(--print-start, .15s) + var(--i) * var(--print-step, 75ms)); }
+.is-printed .rbp-sym { animation: rb-grow .9s var(--ease-spring) both; animation-delay: calc(var(--print-start, .15s) + 18 * var(--print-step, 75ms)); }
+.is-printed .rbp-wm { animation: rb-in .7s var(--ease-out) forwards; animation-delay: calc(var(--print-start, .15s) + 18 * var(--print-step, 75ms) + .2s); }
 @keyframes rb-print { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes rb-grow { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.04, .97); } }
 @keyframes rb-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }

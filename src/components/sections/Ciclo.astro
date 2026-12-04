@@ -66,24 +66,16 @@ const bridgeD = `M${50 + R * Math.cos(a1)} ${50 + R * Math.sin(a1)} A${R} ${R} 0
   const loopMsg = root.querySelector<HTMLElement>('.ciclo__loop')!;
   const SVGNS = 'http://www.w3.org/2000/svg';
 
-  // Turn a scene into a print job: each band (layer) is trimmed to the part of the
-  // shape it actually covers, and a print head is added that lays it down.
+  // Turn a scene into a print job: a print head is added that lays each band (layer) down.
   type Layer = { el: SVGRectElement; x0: number; x1: number; y: number; ltr: boolean };
   type Job = { layers: Layer[]; head: SVGGElement };
   const jobs = new Map<SVGSVGElement, Job>();
   function job(svg: SVGSVGElement): Job {
     if (jobs.has(svg)) return jobs.get(svg)!;
-    const clips = [...svg.querySelectorAll<SVGGeometryElement>('clipPath > *')];
-    const pt = svg.createSVGPoint();
-    const hit = (x: number, y: number) => { pt.x = x; pt.y = y; return clips.some((c) => c.isPointInFill(pt)); };
+    // bands are trimmed to the shape at build time (brand/scripts/sync-public.mjs)
     const layers: Layer[] = [];
     [...svg.querySelectorAll<SVGRectElement>('rect')].forEach((el) => {
-      const y = +el.getAttribute('y')!, h = +el.getAttribute('height')!;
-      let x0 = Infinity, x1 = -Infinity;
-      for (const yy of [y + 0.4, y + h / 2, y + h - 0.4]) for (let x = 0; x <= 120; x += 1) if (hit(x, yy)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
-      if (x1 < x0) { if (!clips.length) { x0 = 0; x1 = 120; } else { el.remove(); return; } } // band misses the shape: nothing to print
-      x0 = Math.max(0, x0 - 1); x1 = Math.min(120, x1 + 1);
-      el.setAttribute('x', String(x0)); el.setAttribute('width', String(x1 - x0));
+      const x0 = +el.getAttribute('x')!, x1 = x0 + +el.getAttribute('width')!, y = +el.getAttribute('y')!;
       const ltr = layers.length % 2 === 0; // serpentine, like a real toolpath
       el.style.transformBox = 'fill-box';
       el.style.transformOrigin = ltr ? '0 50%' : '100% 50%';

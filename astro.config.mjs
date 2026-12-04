@@ -4,6 +4,6 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: process.env.SITE_URL ?? 'https://rebrotar-mauve.vercel.app',
   trailingSlash: 'never',
-  build: { inlineStylesheets: 'auto' },
+  build: { inlineStylesheets: 'always' }, // ~30 KB of CSS in total: inlining removes render-blocking requests
   vite: { worker: { format: 'es' } }, // MapLibre 6 runs its worker as an ES module
 });

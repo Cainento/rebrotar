@@ -6,6 +6,9 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/jetbrains-mono/500.css';
+// the two faces the hero paints first: preloaded so the headline never waits on CSS discovery
+import displayFont from '@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2?url';
+import bodyFont from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 import '../styles/global.css';
 import { SITE } from '../config';
 
@@ -24,6 +27,8 @@ const ogImage = new URL(image, Astro.site ?? SITE.url);
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />

@@ -23,8 +23,8 @@ const bands = 14;
       window.dispatchEvent(new CustomEvent('rb:ready'));
       setTimeout(() => pre.remove(), 1400);
     };
-    // logo print takes ~1.75s; never hold the page longer than that
-    setTimeout(done, 1750);
+    // the logo prints in ~1.1s (PLAN: preloader ≤ 1.2s); never hold the page longer than that
+    setTimeout(done, 1150);
   } else {
     pre?.remove();
     queueMicrotask(() => window.dispatchEvent(new CustomEvent('rb:ready')));
@@ -39,6 +39,6 @@ const bands = 14;
   .pre__bands i:nth-child(even) { transform-origin: 100% 50%; }
   .pre.is-done .pre__bands i { transform: scaleX(0); transition: transform .7s var(--ease-print); transition-delay: calc((13 - var(--i)) * 38ms); }
   .pre__logo { position: relative; width: min(150px, 34vw); transition: opacity .35s, transform .6s var(--ease-out); }
-  .pre__logo :global(svg) { width: 100%; }
+  .pre__logo :global(svg) { width: 100%; --print-start: .05s; --print-step: 42ms; }
   .pre.is-done .pre__logo { opacity: 0; transform: translateY(-14px) scale(.96); }
 </style>

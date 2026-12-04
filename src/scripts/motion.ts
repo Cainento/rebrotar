@@ -45,30 +45,38 @@ export function initMotion() {
 
   if (reduced) return;
 
+  // One-shot reveals use IntersectionObserver, not ScrollTrigger: ~50 triggers would be re-measured on
+  // every refresh (layout work on load), while an observer costs nothing until an element arrives.
+  const onEnter = (rootMargin: string, play: (els: Element[]) => void) => {
+    const io = new IntersectionObserver((entries) => {
+      const els = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+      els.forEach((el) => io.unobserve(el));
+      if (els.length) play(els);
+    }, { rootMargin });
+    return io;
+  };
+
   // [data-reveal]: elements are uncovered bottom-up while rising into place (smooth, GPU-friendly)
-  gsap.set('[data-reveal]', { clipPath: 'inset(100% 0% 0% 0%)', y: 28 });
-  ScrollTrigger.batch('[data-reveal]', {
-    start: 'top 90%',
-    once: true,
-    onEnter: (els) =>
-      gsap.to(els, {
-        clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 1, ease: 'power3.out', stagger: 0.09, overwrite: true, force3D: true,
-        clearProps: 'clipPath,transform',
-      }),
-  });
+  const reveals = gsap.utils.toArray<HTMLElement>('[data-reveal]');
+  gsap.set(reveals, { clipPath: 'inset(100% 0% 0% 0%)', y: 28 });
+  const revealIO = onEnter('0px 0px -10% 0px', (els) =>
+    gsap.to(els, {
+      clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 1, ease: 'power3.out', stagger: 0.09, overwrite: true, force3D: true,
+      clearProps: 'clipPath,transform',
+    }));
+  reveals.forEach((el) => revealIO.observe(el));
 
   // [data-split]: headline lines slide up from a mask
   document.fonts.ready.then(() => {
+    const splitIO = onEnter('0px 0px -15% 0px', (els) => els.forEach((el) =>
+      gsap.to((el as any).__lines, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08 })));
     document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
       const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
-      gsap.from(split.lines, {
-        yPercent: 110,
-        duration: 1.1,
-        ease: 'expo.out',
-        stagger: 0.08,
-        scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-      });
+      gsap.set(split.lines, { yPercent: 110 });
+      (el as any).__lines = split.lines;
+      splitIO.observe(el);
     });
-    ScrollTrigger.refresh();
+    // before 'load', ScrollTrigger refreshes on its own: refreshing here too would double the layout work
+    if (document.readyState === 'complete') ScrollTrigger.refresh();
   });
 }

@@ -48,21 +48,23 @@ const t = pt.hero;
     if (started || !canWebGL || lowPower) return;
     started = true;
     const { mountTower } = await import('../../scripts/three/tower');
-    const tower = mountTower(stage, { reducedMotion: reduced });
-    stage.classList.add('is-3d');
+    const tower = mountTower(stage, { reducedMotion: reduced, onReady: () => stage.classList.add('is-3d') });
     ScrollTrigger.create({
       trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true,
       onUpdate: (s) => tower.setScroll(s.progress),
     });
   }
 
+  // the 3D chunk loads once the page is idle, after the hero has painted (keeps first load light)
+  const whenIdle = () => ('requestIdleCallback' in window ? requestIdleCallback(() => start3D(), { timeout: 2500 }) : setTimeout(start3D, 1200));
+
   function intro() {
-    if (reduced) { start3D(); return; }
+    if (reduced) { whenIdle(); return; }
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
     tl.from('[data-hero-line]', { yPercent: 40, autoAlpha: 0, duration: 1.3, stagger: 0.14 }, 0.05)
       .from('[data-hero-in]', { y: 24, autoAlpha: 0, duration: 1.1, stagger: 0.1 }, 0.35)
       .from('.hero__sun', { scale: 0.6, autoAlpha: 0, duration: 2.4, ease: 'power2.out' }, 0)
-      .add(start3D, 0.1);
+      .add(whenIdle, 0.9);
     // parallax out
     gsap.to('.hero__copy', { yPercent: -12, autoAlpha: 0.2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to('.hero__sun', { yPercent: 30, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
