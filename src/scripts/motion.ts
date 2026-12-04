@@ -45,14 +45,14 @@ export function initMotion() {
 
   if (reduced) return;
 
-  // [data-reveal]: elements are "printed" in, bottom-up, in visible layer steps (brand motion vocabulary)
-  gsap.set('[data-reveal]', { clipPath: 'inset(100% 0% 0% 0%)', y: 10 });
+  // [data-reveal]: elements are uncovered bottom-up while rising into place (smooth, GPU-friendly)
+  gsap.set('[data-reveal]', { clipPath: 'inset(100% 0% 0% 0%)', y: 28 });
   ScrollTrigger.batch('[data-reveal]', {
     start: 'top 90%',
     once: true,
     onEnter: (els) =>
       gsap.to(els, {
-        clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 0.75, ease: 'steps(12)', stagger: 0.08, overwrite: true,
+        clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 1, ease: 'power3.out', stagger: 0.09, overwrite: true, force3D: true,
         clearProps: 'clipPath,transform',
       }),
   });

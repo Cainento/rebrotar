@@ -133,7 +133,7 @@ const bridgeD = `M${50 + R * Math.cos(a1)} ${50 + R * Math.sin(a1)} A${R} ${R} 0
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: root, start: 'top top', end: () => `+=${innerHeight * 2.8}`, scrub: 0.35, pin: true, anticipatePin: 1,
+        trigger: root, start: 'top top', end: () => `+=${innerHeight * 2.8}`, scrub: 0.35, pin: true,
         onUpdate: (st) => { const time = st.progress * tl.duration(); setActive(Math.max(0, starts.findLastIndex((t0) => time >= t0))); },
       },
     });
