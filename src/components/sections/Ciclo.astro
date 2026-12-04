@@ -13,6 +13,9 @@ const nodes = t.steps.map((_, i) => {
 const arcLen = (2 * Math.PI * R * sweep) / 360;
 const a0 = (start * Math.PI) / 180, a1 = ((start + sweep) * Math.PI) / 180;
 const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 1 ${50 + R * Math.cos(a1)} ${50 + R * Math.sin(a1)}`;
+// the bridge that closes the loop: from step 5 back to step 1
+const bridgeLen = (2 * Math.PI * R * (360 - sweep)) / 360;
+const bridgeD = `M${50 + R * Math.cos(a1)} ${50 + R * Math.sin(a1)} A${R} ${R} 0 0 1 ${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)}`;
 ---
 <section class="ciclo on-dark" id="ciclo" data-tone="dark" aria-labelledby="ciclo-title">
   <div class="ciclo__pin" data-ciclo>
@@ -39,6 +42,7 @@ const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 
         <svg class="ring" viewBox="0 0 100 100">
           <path d={arcD} class="ring__track" />
           <path d={arcD} class="ring__fill" style={`stroke-dasharray:${arcLen};stroke-dashoffset:${arcLen}`} data-ring={arcLen} />
+          <path d={bridgeD} class="ring__bridge" style={`stroke-dasharray:${bridgeLen};stroke-dashoffset:0`} data-bridge={bridgeLen} />
           {nodes.map((n, i) => <g class:list={['node', i === 0 && 'is-on']} data-node={i}><circle cx={n.x} cy={n.y} r="3.4" /><text x={n.x} y={n.y + 1.1}>{i + 1}</text></g>)}
         </svg>
         <div class="scenes">
@@ -58,6 +62,8 @@ const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 
   const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
   const nodes = [...root.querySelectorAll<SVGGElement>('[data-node]')];
   const fill = root.querySelector<SVGPathElement>('[data-ring]')!;
+  const bridge = root.querySelector<SVGPathElement>('[data-bridge]')!;
+  const loopMsg = root.querySelector<HTMLElement>('.ciclo__loop')!;
   const SVGNS = 'http://www.w3.org/2000/svg';
 
   // Turn a scene into a print job: each band (layer) is trimmed to the part of the
@@ -115,6 +121,8 @@ const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 
   const mm = gsap.matchMedia();
 
   mm.add('(min-width: 961px) and (prefers-reduced-motion: no-preference)', () => {
+    gsap.set(bridge, { strokeDashoffset: +bridge.dataset.bridge! });
+    gsap.set(loopMsg, { autoAlpha: 0 });
     scenes.forEach((s) => { job(s); gsap.set(s, { autoAlpha: 1 }); gsap.set(job(s).layers.map((L) => L.el), { scaleX: 0 }); gsap.set(job(s).head, { autoAlpha: 0 }); });
     // the whole section is on screen once pinned; only then does printing start
     const P0 = 0.75; // first scene prints while the pin settles
@@ -133,8 +141,12 @@ const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 
       unprint(tl, scenes[i - 1], at, 0.2);
       print(tl, scenes[i], at + 0.18, 0.6);
     }
-    tl.to({}, { duration: 0.25 });
-    return () => { gsap.set(scenes.flatMap((s) => job(s).layers.map((L) => L.el)), { clearProps: 'transform' }); gsap.set(scenes.map((s) => job(s).head), { autoAlpha: 0 }); };
+    // after step 5 the loop closes: a bridge from 5 back to 1, then the message
+    const end = P0 + scenes.length - 0.52 + 0.75;
+    tl.fromTo(bridge, { strokeDashoffset: +bridge.dataset.bridge! }, { strokeDashoffset: 0, duration: 0.4, ease: 'power1.inOut', immediateRender: false }, end)
+      .fromTo(loopMsg, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.25, immediateRender: false }, end + 0.3)
+      .to({}, { duration: 0.3 });
+    return () => { gsap.set(bridge, { strokeDashoffset: 0 }); gsap.set(loopMsg, { clearProps: 'all' }); gsap.set(scenes.flatMap((s) => job(s).layers.map((L) => L.el)), { clearProps: 'transform' }); gsap.set(scenes.map((s) => job(s).head), { autoAlpha: 0 }); };
   });
 
   mm.add('(max-width: 960px), (prefers-reduced-motion: reduce)', () => {
@@ -185,15 +197,15 @@ const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 
   .scene :global(.head), .step__scene-m :global(.head) { visibility: hidden; pointer-events: none; }
   .ciclo :global(.head rect), .ciclo :global(.head path) { fill: var(--papel); }
   .ciclo :global(.head__glow) { fill: #FFD27A; filter: drop-shadow(0 0 2px #FFB938) drop-shadow(0 0 5px #FF6A3D); }
-  .ciclo__loop { position: absolute; top: 3%; right: -2%; color: var(--broto); opacity: .8; }
+  .ring__bridge { stroke: var(--sol); stroke-width: 1.6; }
+  .ciclo__loop { position: absolute; top: 9%; left: 50%; translate: -50% 0; white-space: nowrap; color: var(--sol); }
 
   @media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
     .scene:not(:first-child) { visibility: hidden; }
     /* the whole section fits one screen, so the print starts only once it is pinned */
     .ciclo { padding-top: 0; }
     .ciclo__pin { height: 100svh; min-height: 620px; display: flex; flex-direction: column; gap: clamp(1rem, 3.5svh, 2.75rem); padding: clamp(4.75rem, 10svh, 6.5rem) 0 clamp(1.25rem, 4svh, 3rem); }
-    .ciclo__intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); column-gap: clamp(2rem, 5vw, 5rem); row-gap: .9rem; align-items: end; }
-    .ciclo__intro .eyebrow { grid-column: 1 / -1; }
+    .ciclo__intro { gap: min(1rem, 1.6svh); }
     .ciclo__title { font-size: min(var(--t-h2), 6.2svh); max-width: 22ch; }
     .ciclo__lead { font-size: min(1.12rem, 2.3svh); }
     .ciclo__grid { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
