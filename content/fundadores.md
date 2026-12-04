@@ -6,11 +6,11 @@
 
 Idealizador do Rebrotar, é estudante de Engenharia de Software, entusiasta da tecnologia e da fabricação digital, e acredita no potencial da inovação para transformar realidades. Movido pela criatividade, curiosidade e vontade de construir soluções acessíveis, busca conectar tecnologia, sustentabilidade e impacto social. No Rebrotar, sua visão é transformar ideias em iniciativas práticas que fortaleçam a autonomia das pessoas, incentivem o conhecimento compartilhado e ajudem a construir comunidades mais sustentáveis.
 
-**Versão para o site (proposta, mais curta e no tom da marca):**
+**Versão para o site (no tamanho da bio da Mayra, com dados do perfil do GitHub):**
 
-Estudante de Engenharia de Software e maker. Entre o código e a impressora 3D, Avila começou a se perguntar por que tecnologia ainda parece coisa de poucos. O Rebrotar é a resposta que Avila está construindo: ferramentas acessíveis, conhecimento aberto e comunidades que fabricam as próprias soluções.
+Estudante de Engenharia de Software, desenvolvedor full-stack e maker, Avila divide o tempo entre o código, a impressora 3D e os sensores que conecta às coisas. Cresceu se perguntando por que a tecnologia ainda parece coisa de poucos e encontrou na fabricação digital uma resposta: ferramentas que qualquer comunidade pode aprender a construir. No Rebrotar, junta essas peças para transformar plástico descartado em cultivo, com conhecimento aberto e soluções feitas junto com as pessoas que vão usá-las.
 
-> Frase: "Tecnologia não deveria ser privilégio. Deveria ser ferramenta."
+> Frase: "Sonho com um futuro solarpunk, onde tecnologia e natureza crescem juntas. E ele começa com o que a gente constrói hoje."
 
 
 ## Mayra Gabrilly — Cofundadora

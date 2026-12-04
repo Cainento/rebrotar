@@ -165,8 +165,8 @@ export const pt = {
       {
         name: 'Avila Cainan',
         role: 'Idealizador',
-        bio: 'Estudante de Engenharia de Software e maker. Entre o código e a impressora 3D, começou a se perguntar por que tecnologia ainda parece coisa de poucos. O Rebrotar é a resposta que está construindo: ferramentas acessíveis, conhecimento aberto e comunidades que fabricam as próprias soluções.',
-        quote: 'Tecnologia não deveria ser privilégio. Deveria ser ferramenta.',
+        bio: 'Estudante de Engenharia de Software, desenvolvedor full-stack e maker, Avila divide o tempo entre o código, a impressora 3D e os sensores que conecta às coisas. Cresceu se perguntando por que a tecnologia ainda parece coisa de poucos e encontrou na fabricação digital uma resposta: ferramentas que qualquer comunidade pode aprender a construir. No Rebrotar, junta essas peças para transformar plástico descartado em cultivo, com conhecimento aberto e soluções feitas junto com as pessoas que vão usá-las.',
+        quote: 'Sonho com um futuro solarpunk, onde tecnologia e natureza crescem juntas. E ele começa com o que a gente constrói hoje.',
         photo: '/fundadores/avila',
         photoPos: '50% 30%', // vertical framing inside the landscape card
         initials: 'AC',
