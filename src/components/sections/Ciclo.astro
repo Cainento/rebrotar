@@ -15,13 +15,12 @@ const a0 = (start * Math.PI) / 180, a1 = ((start + sweep) * Math.PI) / 180;
 const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 1 ${50 + R * Math.cos(a1)} ${50 + R * Math.sin(a1)}`;
 ---
 <section class="ciclo on-dark" id="ciclo" data-tone="dark" aria-labelledby="ciclo-title">
-  <div class="container ciclo__intro">
-    <p class="mono eyebrow" data-reveal>{t.eyebrow}</p>
-    <h2 class="display ciclo__title" id="ciclo-title" data-split>{t.title}</h2>
-    <p class="lead ciclo__lead" data-reveal>{t.lead}</p>
-  </div>
-
   <div class="ciclo__pin" data-ciclo>
+    <div class="container ciclo__intro">
+      <p class="mono eyebrow" data-reveal>{t.eyebrow}</p>
+      <h2 class="display ciclo__title" id="ciclo-title" data-split>{t.title}</h2>
+      <p class="lead ciclo__lead" data-reveal>{t.lead}</p>
+    </div>
     <div class="container ciclo__grid">
       <ol class="ciclo__steps">
         {t.steps.map((s, i) => (
@@ -117,20 +116,20 @@ const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 
 
   mm.add('(min-width: 961px) and (prefers-reduced-motion: no-preference)', () => {
     scenes.forEach((s) => { job(s); gsap.set(s, { autoAlpha: 1 }); gsap.set(job(s).layers.map((L) => L.el), { scaleX: 0 }); gsap.set(job(s).head, { autoAlpha: 0 }); });
-    // the first scene prints as the section scrolls into place
-    const intro = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: root, start: 'top 80%', end: 'top 10%', scrub: 0.3 } });
-    print(intro, scenes[0], 0, 1);
-
+    // the whole section is on screen once pinned; only then does printing start
+    const P0 = 0.75; // first scene prints while the pin settles
+    const starts = scenes.map((_, i) => (i === 0 ? 0 : P0 + i - 0.52));
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: root, start: 'top top', end: () => `+=${innerHeight * 2.4}`, scrub: 0.35, pin: true, anticipatePin: 1,
-        onUpdate: (st) => setActive(Math.min(steps.length - 1, Math.floor(st.progress * steps.length * 0.999))),
+        trigger: root, start: 'top top', end: () => `+=${innerHeight * 2.8}`, scrub: 0.35, pin: true, anticipatePin: 1,
+        onUpdate: (st) => { const time = st.progress * tl.duration(); setActive(Math.max(0, starts.findLastIndex((t0) => time >= t0))); },
       },
     });
-    tl.to(fill, { strokeDashoffset: 0, duration: scenes.length - 1 }, 0);
+    print(tl, scenes[0], 0.05, 0.6);
+    tl.to(fill, { strokeDashoffset: 0, duration: scenes.length - 1 }, P0);
     for (let i = 1; i < scenes.length; i++) {
-      const at = i - 0.7;
+      const at = P0 + i - 0.7;
       unprint(tl, scenes[i - 1], at, 0.2);
       print(tl, scenes[i], at + 0.18, 0.6);
     }
@@ -190,6 +189,19 @@ const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 
 
   @media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
     .scene:not(:first-child) { visibility: hidden; }
+    /* the whole section fits one screen, so the print starts only once it is pinned */
+    .ciclo { padding-top: 0; }
+    .ciclo__pin { height: 100svh; min-height: 620px; display: flex; flex-direction: column; gap: clamp(1rem, 3.5svh, 2.75rem); padding: clamp(4.75rem, 10svh, 6.5rem) 0 clamp(1.25rem, 4svh, 3rem); }
+    .ciclo__intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); column-gap: clamp(2rem, 5vw, 5rem); row-gap: .9rem; align-items: end; }
+    .ciclo__intro .eyebrow { grid-column: 1 / -1; }
+    .ciclo__title { font-size: min(var(--t-h2), 6.2svh); max-width: 22ch; }
+    .ciclo__lead { font-size: min(1.12rem, 2.3svh); }
+    .ciclo__grid { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+    .ciclo__steps { align-self: center; gap: .2rem; }
+    .step { padding: min(1.1rem, 1.7svh) 1.25rem; }
+    .step__title { font-size: min(1.55rem, 3.1svh); }
+    .step__text { font-size: min(.98rem, 2svh); }
+    .ciclo__stage { width: auto; height: 100%; max-width: 100%; justify-self: center; align-self: center; }
   }
   @media (max-width: 960px), (prefers-reduced-motion: reduce) {
     .ciclo { padding-bottom: var(--section); }
