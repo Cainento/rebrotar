@@ -101,14 +101,17 @@ export function mountTower(container: HTMLElement, opts: { reducedMotion?: boole
   const resMat = new THREE.MeshStandardMaterial({ color: COL.solar, roughness: 0.6, metalness: 0.0, side: THREE.DoubleSide });
   const reservoir = new THREE.Mesh(new THREE.LatheGeometry(potPts, 56), resMat);
   tower.add(reservoir);
-  // soil, just under the rim
-  const soil = new THREE.Mesh(new THREE.CircleGeometry(1.08, 48), new THREE.MeshStandardMaterial({ color: '#4A3326', roughness: 0.95 }));
-  soil.rotation.x = -Math.PI / 2; soil.position.y = 0.79;
-  reservoir.add(soil);
   // rolled rim
   const rimPts = [[1.04, 0.64], [1.2, 0.65], [1.25, 0.69], [1.26, 0.8], [1.22, 0.87], [1.12, 0.88], [1.06, 0.85], [1.05, 0.78]].map(([x, y]) => new THREE.Vector2(x, y));
   const lid = new THREE.Mesh(new THREE.LatheGeometry(rimPts, 56), new THREE.MeshStandardMaterial({ color: COL.sol, roughness: 0.5, side: THREE.DoubleSide }));
   tower.add(lid);
+  // lid over the nutrient reservoir: gently domed, with a collar around the column and a fill cap
+  const lidMat = lid.material as THREE.MeshStandardMaterial;
+  const lidPts = [[1.2, 0.84], [1.16, 0.9], [0.9, 0.95], [0.62, 0.97], [0.56, 0.99], [0.54, 1.08], [0.5, 1.1], [0.46, 1.1]].map(([x, y]) => new THREE.Vector2(x, y));
+  lid.add(new THREE.Mesh(new THREE.LatheGeometry(lidPts, 56), lidMat));
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.1, 24), new THREE.MeshStandardMaterial({ color: COL.papel, roughness: 0.45 }));
+  cap.position.set(0.82, 0.98, 0.42);
+  lid.add(cap);
   reservoir.scale.setScalar(0.0001); lid.scale.setScalar(0.0001);
 
   // printed column: one instance per layer
