@@ -1,7 +1,6 @@
 // Hero 3D: a stylized Rebrotar hydroponic tower that "prints" itself, then grows.
 // Stylized brand model — replace with the real Torre Rebrotar GLB once it exists.
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 const COL = {
   papel: new THREE.Color('#EFE8D6'),
@@ -93,13 +92,22 @@ export function mountTower(container: HTMLElement, opts: { reducedMotion?: boole
   const tower = new THREE.Group();
   scene.add(tower);
 
-  // reservoir (the recycled-plastic end of the story: warm)
-  const resMat = new THREE.MeshStandardMaterial({ color: COL.solar, roughness: 0.55, metalness: 0.0 });
-  const reservoir = new THREE.Mesh(new RoundedBoxGeometry(2.3, 0.8, 2.3, 4, 0.14), resMat);
-  reservoir.position.y = 0.4;
+  // pot (the recycled-plastic end of the story: warm), printed too: tapered wall in visible layers
+  const potPts = [new THREE.Vector2(0.001, 0), new THREE.Vector2(0.8, 0), new THREE.Vector2(0.86, 0.03)];
+  for (let y = 0.05, k = 0; y <= 0.66; y += 0.04, k++) {
+    const r = 0.86 + ((y - 0.03) / 0.63) * 0.2;
+    potPts.push(new THREE.Vector2(r + 0.012, y), new THREE.Vector2(r + (k % 2 ? 0.004 : 0.016), y + 0.02));
+  }
+  const resMat = new THREE.MeshStandardMaterial({ color: COL.solar, roughness: 0.6, metalness: 0.0, side: THREE.DoubleSide });
+  const reservoir = new THREE.Mesh(new THREE.LatheGeometry(potPts, 56), resMat);
   tower.add(reservoir);
-  const lid = new THREE.Mesh(new RoundedBoxGeometry(2.42, 0.12, 2.42, 3, 0.05), new THREE.MeshStandardMaterial({ color: COL.sol, roughness: 0.5 }));
-  lid.position.y = 0.84;
+  // soil, just under the rim
+  const soil = new THREE.Mesh(new THREE.CircleGeometry(1.08, 48), new THREE.MeshStandardMaterial({ color: '#4A3326', roughness: 0.95 }));
+  soil.rotation.x = -Math.PI / 2; soil.position.y = 0.79;
+  reservoir.add(soil);
+  // rolled rim
+  const rimPts = [[1.04, 0.64], [1.2, 0.65], [1.25, 0.69], [1.26, 0.8], [1.22, 0.87], [1.12, 0.88], [1.06, 0.85], [1.05, 0.78]].map(([x, y]) => new THREE.Vector2(x, y));
+  const lid = new THREE.Mesh(new THREE.LatheGeometry(rimPts, 56), new THREE.MeshStandardMaterial({ color: COL.sol, roughness: 0.5, side: THREE.DoubleSide }));
   tower.add(lid);
   reservoir.scale.setScalar(0.0001); lid.scale.setScalar(0.0001);
 
