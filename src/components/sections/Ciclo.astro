@@ -125,8 +125,11 @@ const bridgeD = `M${50 + R * Math.cos(a1)} ${50 + R * Math.sin(a1)} A${R} ${R} 0
     gsap.set(loopMsg, { autoAlpha: 0 });
     scenes.forEach((s) => { job(s); gsap.set(s, { autoAlpha: 1 }); gsap.set(job(s).layers.map((L) => L.el), { scaleX: 0 }); gsap.set(job(s).head, { autoAlpha: 0 }); });
     // the whole section is on screen once pinned; only then does printing start
-    const P0 = 0.75; // first scene prints while the pin settles
-    const starts = scenes.map((_, i) => (i === 0 ? 0 : P0 + i - 0.52));
+    // one unit of scroll per step: while step i prints, the line runs from node i to node i+1;
+    // step 5's segment is the bridge back to node 1, so the loop closes as the last print ends
+    const starts = scenes.map((_, i) => i);
+    const ringLen = +fill.dataset.ring!, bridgeLen = +bridge.dataset.bridge!;
+    const seg = ringLen / (scenes.length - 1);
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
@@ -134,18 +137,17 @@ const bridgeD = `M${50 + R * Math.cos(a1)} ${50 + R * Math.sin(a1)} A${R} ${R} 0
         onUpdate: (st) => { const time = st.progress * tl.duration(); setActive(Math.max(0, starts.findLastIndex((t0) => time >= t0))); },
       },
     });
-    print(tl, scenes[0], 0.05, 0.6);
-    tl.to(fill, { strokeDashoffset: 0, duration: scenes.length - 1 }, P0);
-    for (let i = 1; i < scenes.length; i++) {
-      const at = P0 + i - 0.7;
-      unprint(tl, scenes[i - 1], at, 0.2);
-      print(tl, scenes[i], at + 0.18, 0.6);
-    }
-    // after step 5 the loop closes: a bridge from 5 back to 1, then the message
-    const end = P0 + scenes.length - 0.52 + 0.75;
-    tl.fromTo(bridge, { strokeDashoffset: +bridge.dataset.bridge! }, { strokeDashoffset: 0, duration: 0.4, ease: 'power1.inOut', immediateRender: false }, end)
-      .fromTo(loopMsg, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.25, immediateRender: false }, end + 0.3)
-      .to({}, { duration: 0.3 });
+    scenes.forEach((s, i) => {
+      if (i > 0) unprint(tl, scenes[i - 1], i, 0.2);
+      const p0 = i === 0 ? 0.04 : i + 0.14, dur = 0.76;
+      print(tl, s, p0, dur);
+      if (i < scenes.length - 1)
+        tl.fromTo(fill, { strokeDashoffset: ringLen - seg * i }, { strokeDashoffset: ringLen - seg * (i + 1), duration: dur, immediateRender: false }, p0);
+      else
+        tl.fromTo(bridge, { strokeDashoffset: bridgeLen }, { strokeDashoffset: 0, duration: dur, immediateRender: false }, p0)
+          .fromTo(loopMsg, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.15, immediateRender: false }, p0 + dur - 0.05);
+    });
+    tl.to({}, { duration: 0.2 });
     return () => { gsap.set(bridge, { strokeDashoffset: 0 }); gsap.set(loopMsg, { clearProps: 'all' }); gsap.set(scenes.flatMap((s) => job(s).layers.map((L) => L.el)), { clearProps: 'transform' }); gsap.set(scenes.map((s) => job(s).head), { autoAlpha: 0 }); };
   });
 
