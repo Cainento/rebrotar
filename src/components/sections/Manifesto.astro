@@ -35,7 +35,7 @@ const words = text.split(' ').map((w) => ({ w, hot: marks.some((m) => w.replace(
       gsap.set([close, sym], { autoAlpha: 0, y: 30 });
       const tl = gsap.timeline({
         scrollTrigger: desk
-          ? { trigger: root, start: 'top top', end: () => `+=${innerHeight * 2.4}`, scrub: 0.5, pin: true }
+          ? { trigger: root, start: 'top top', end: () => `+=${innerHeight * 1.4}`, scrub: 0.35, pin: true }
           : { trigger: root, start: 'top 70%', end: 'bottom 60%', scrub: 0.5 },
       });
       tl.to(words, { opacity: 1, stagger: 0.1, duration: 0.4, ease: 'none' })

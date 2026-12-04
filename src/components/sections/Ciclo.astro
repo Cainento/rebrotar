@@ -52,18 +52,61 @@ const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 
 </section>
 
 <script>
-  import { gsap, ScrollTrigger, reduced } from '../../scripts/motion';
+  import { gsap, reduced } from '../../scripts/motion';
 
   const root = document.querySelector<HTMLElement>('[data-ciclo]')!;
-  const scenes = [...root.querySelectorAll<SVGElement>('[data-scene]')];
+  const scenes = [...root.querySelectorAll<SVGSVGElement>('[data-scene]')];
   const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
   const nodes = [...root.querySelectorAll<SVGGElement>('[data-node]')];
   const fill = root.querySelector<SVGPathElement>('[data-ring]')!;
-  const len = +fill.dataset.ring!;
-  const bands = (s: Element) => [...s.querySelectorAll('rect')];
+  const SVGNS = 'http://www.w3.org/2000/svg';
 
-  // each band sweeps like a print head: alternate origins
-  scenes.forEach((s) => bands(s).forEach((r, i) => r.setAttribute('style', `transform-box:fill-box;transform-origin:${i % 2 ? '100%' : '0'} 50%`)));
+  // Turn a scene into a print job: each band (layer) is trimmed to the part of the
+  // shape it actually covers, and a print head is added that lays it down.
+  type Layer = { el: SVGRectElement; x0: number; x1: number; y: number; ltr: boolean };
+  type Job = { layers: Layer[]; head: SVGGElement };
+  const jobs = new Map<SVGSVGElement, Job>();
+  function job(svg: SVGSVGElement): Job {
+    if (jobs.has(svg)) return jobs.get(svg)!;
+    const clips = [...svg.querySelectorAll<SVGGeometryElement>('clipPath > *')];
+    const pt = svg.createSVGPoint();
+    const hit = (x: number, y: number) => { pt.x = x; pt.y = y; return clips.some((c) => c.isPointInFill(pt)); };
+    const layers: Layer[] = [];
+    [...svg.querySelectorAll<SVGRectElement>('rect')].forEach((el) => {
+      const y = +el.getAttribute('y')!, h = +el.getAttribute('height')!;
+      let x0 = Infinity, x1 = -Infinity;
+      for (const yy of [y + 0.4, y + h / 2, y + h - 0.4]) for (let x = 0; x <= 120; x += 1) if (hit(x, yy)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+      if (x1 < x0) { if (!clips.length) { x0 = 0; x1 = 120; } else { el.remove(); return; } } // band misses the shape: nothing to print
+      x0 = Math.max(0, x0 - 1); x1 = Math.min(120, x1 + 1);
+      el.setAttribute('x', String(x0)); el.setAttribute('width', String(x1 - x0));
+      const ltr = layers.length % 2 === 0; // serpentine, like a real toolpath
+      el.style.transformBox = 'fill-box';
+      el.style.transformOrigin = ltr ? '0 50%' : '100% 50%';
+      layers.push({ el, x0, x1, y, ltr });
+    });
+    const head = document.createElementNS(SVGNS, 'g');
+    head.setAttribute('class', 'head');
+    head.innerHTML = '<rect x="-4.5" y="-12" width="9" height="7" rx="1.6"/><path d="M-2.4 -5H2.4L0 -1.2Z"/><circle class="head__glow" r="2.6" cy="0.4"/>';
+    svg.append(head);
+    const j = { layers, head };
+    jobs.set(svg, j);
+    return j;
+  }
+
+  // print a scene into a timeline: layers bottom-up, the head riding the leading edge
+  function print(tl: gsap.core.Timeline, svg: SVGSVGElement, at: number, dur: number) {
+    const { layers, head } = job(svg);
+    const d = dur / Math.max(1, layers.length);
+    tl.set(head, { autoAlpha: 1 }, at);
+    layers.forEach((L, i) => {
+      const t0 = at + i * d;
+      tl.fromTo(L.el, { scaleX: 0 }, { scaleX: 1, duration: d, immediateRender: false }, t0)
+        .fromTo(head, { x: L.ltr ? L.x0 : L.x1, y: L.y }, { x: L.ltr ? L.x1 : L.x0, y: L.y, duration: d, immediateRender: false }, t0);
+    });
+    tl.to(head, { autoAlpha: 0, duration: d * 2 }, at + dur);
+  }
+  const unprint = (tl: gsap.core.Timeline, svg: SVGSVGElement, at: number, dur: number) =>
+    tl.fromTo(job(svg).layers.map((L) => L.el).reverse(), { scaleX: 1 }, { scaleX: 0, duration: dur * 0.5, stagger: { amount: dur * 0.5 }, immediateRender: false }, at);
 
   const setActive = (i: number) => {
     steps.forEach((s, k) => s.classList.toggle('is-active', k === i));
@@ -73,22 +116,26 @@ const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 
   const mm = gsap.matchMedia();
 
   mm.add('(min-width: 961px) and (prefers-reduced-motion: no-preference)', () => {
-    scenes.forEach((s, i) => { gsap.set(s, { autoAlpha: 1 }); if (i > 0) gsap.set(bands(s), { scaleX: 0 }); });
+    scenes.forEach((s) => { job(s); gsap.set(s, { autoAlpha: 1 }); gsap.set(job(s).layers.map((L) => L.el), { scaleX: 0 }); gsap.set(job(s).head, { autoAlpha: 0 }); });
+    // the first scene prints as the section scrolls into place
+    const intro = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: root, start: 'top 80%', end: 'top 10%', scrub: 0.3 } });
+    print(intro, scenes[0], 0, 1);
+
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: root, start: 'top top', end: () => `+=${innerHeight * 4}`, scrub: 0.6, pin: true, anticipatePin: 1,
+        trigger: root, start: 'top top', end: () => `+=${innerHeight * 2.4}`, scrub: 0.35, pin: true, anticipatePin: 1,
         onUpdate: (st) => setActive(Math.min(steps.length - 1, Math.floor(st.progress * steps.length * 0.999))),
       },
     });
     tl.to(fill, { strokeDashoffset: 0, duration: scenes.length - 1 }, 0);
     for (let i = 1; i < scenes.length; i++) {
-      const at = i - 0.55;
-      tl.to(bands(scenes[i - 1]).reverse(), { scaleX: 0, duration: 0.35, stagger: { each: 0.012 } }, at)
-        .to(bands(scenes[i]), { scaleX: 1, duration: 0.4, stagger: { each: 0.014 } }, at + 0.3);
+      const at = i - 0.7;
+      unprint(tl, scenes[i - 1], at, 0.2);
+      print(tl, scenes[i], at + 0.18, 0.6);
     }
-    tl.to({}, { duration: 0.4 });
-    return () => { gsap.set(scenes.flatMap(bands), { clearProps: 'transform' }); };
+    tl.to({}, { duration: 0.25 });
+    return () => { gsap.set(scenes.flatMap((s) => job(s).layers.map((L) => L.el)), { clearProps: 'transform' }); gsap.set(scenes.map((s) => job(s).head), { autoAlpha: 0 }); };
   });
 
   mm.add('(max-width: 960px), (prefers-reduced-motion: reduce)', () => {
@@ -96,9 +143,12 @@ const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 
     nodes.forEach((n) => n.classList.add('is-on'));
     if (reduced) return;
     steps.forEach((step) => {
-      const b = [...step.querySelectorAll('.step__scene-m rect')];
-      b.forEach((r, i) => r.setAttribute('style', `transform-box:fill-box;transform-origin:${i % 2 ? '100%' : '0'} 50%`));
-      gsap.from(b, { scaleX: 0, duration: 0.5, ease: 'power2.out', stagger: 0.03, scrollTrigger: { trigger: step, start: 'top 75%', once: true } });
+      const svg = step.querySelector<SVGSVGElement>('.step__scene-m svg')!;
+      const { layers } = job(svg);
+      gsap.set(layers.map((L) => L.el), { scaleX: 0 });
+      const tl = gsap.timeline({ defaults: { ease: 'none' }, paused: true });
+      print(tl, svg, 0, 1.4);
+      gsap.timeline({ scrollTrigger: { trigger: step, start: 'top 80%', once: true, onEnter: () => tl.play() } });
     });
   });
 </script>
@@ -133,6 +183,9 @@ const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 
   .node.is-on text { fill: var(--floresta); opacity: 1; }
   .scenes { position: absolute; inset: 20%; }
   .scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .scene :global(.head), .step__scene-m :global(.head) { visibility: hidden; pointer-events: none; }
+  .ciclo :global(.head rect), .ciclo :global(.head path) { fill: var(--papel); }
+  .ciclo :global(.head__glow) { fill: #FFD27A; filter: drop-shadow(0 0 2px #FFB938) drop-shadow(0 0 5px #FF6A3D); }
   .ciclo__loop { position: absolute; top: 3%; right: -2%; color: var(--broto); opacity: .8; }
 
   @media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
@@ -146,6 +199,6 @@ const arcD = `M${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 1 
     .step { opacity: 1; grid-template-columns: 88px 1fr; background: var(--floresta-2); box-shadow: none; padding: 1.25rem; align-items: center; }
     .step__n { display: none; }
     .step__scene-m { display: block; grid-row: span 1; }
-    .step__text { max-height: none; }
+    .step__text, .step.is-active .step__text { max-height: none; }
   }
 </style>

@@ -47,7 +47,10 @@ function leafGeometry(len: number, width: number, bend: number, cup: number) {
   return g;
 }
 
-function plant(size: number, leaves: number, mats: THREE.Material[]) {
+// every leaf is a damped spring: the pointer brushes it, it swings back
+type Leaf = { mesh: THREE.Mesh; base: number; tip: THREE.Vector3; ox: number; oz: number; vx: number; vz: number; phase: number };
+
+function plant(size: number, leaves: number, mats: THREE.Material[], out: Leaf[]) {
   const group = new THREE.Group();
   for (let i = 0; i < leaves; i++) {
     const a = (i / leaves) * Math.PI * 2 + rand() * 0.5;
@@ -57,6 +60,7 @@ function plant(size: number, leaves: number, mats: THREE.Material[]) {
     const pivot = new THREE.Group();
     pivot.rotation.y = a;
     m.rotation.x = 0.35 + rand() * 0.55; // tilt outwards
+    out.push({ mesh: m, base: m.rotation.x, tip: new THREE.Vector3(0, len * 0.7, 0), ox: 0, oz: 0, vx: 0, vz: 0, phase: rand() * Math.PI * 2 });
     pivot.add(m);
     group.add(pivot);
   }
@@ -133,6 +137,7 @@ export function mountTower(container: HTMLElement, opts: { reducedMotion?: boole
   const cupGeo = new THREE.LatheGeometry([new THREE.Vector2(0.001, 0), new THREE.Vector2(0.13, 0.02), new THREE.Vector2(0.21, 0.34), new THREE.Vector2(0.24, 0.36)], 28);
   type Pod = { pod: THREE.Group; plant: THREE.Group; y: number; tGrow: number };
   const pods: Pod[] = [];
+  const leaves: Leaf[] = [];
   const levels = [1.5, 2.55, 3.6, 4.65];
   levels.forEach((y, li) => {
     for (let k = 0; k < 3; k++) {
@@ -146,7 +151,7 @@ export function mountTower(container: HTMLElement, opts: { reducedMotion?: boole
       pod.add(cup);
       pod.scale.setScalar(0.0001);
       holder.add(pod);
-      const p = plant(0.62, 7, leafMats);
+      const p = plant(0.62, 7, leafMats, leaves);
       p.position.set(0, 0.28, 0.2);
       p.rotation.x = 0.55;
       holder.add(p);
@@ -154,7 +159,7 @@ export function mountTower(container: HTMLElement, opts: { reducedMotion?: boole
       pods.push({ pod, plant: p, y, tGrow: 3.0 + li * 0.18 + k * 0.08 });
     }
   });
-  const top = plant(1.05, 9, leafMats);
+  const top = plant(1.05, 9, leafMats, leaves);
   top.position.y = Y1 + 0.05;
   tower.add(top);
   const topGrow = 3.9;
@@ -188,13 +193,79 @@ export function mountTower(container: HTMLElement, opts: { reducedMotion?: boole
   resize();
 
   // ---------- interaction ----------
+  // pointer anywhere on the page: gentle parallax
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  // pointer over the canvas: brushes the leaves (canvas px + velocity in px/s)
+  const brush = { x: -1e4, y: -1e4, vx: 0, vy: 0, t: 0, over: false };
+  const canvas = renderer.domElement;
+  canvas.style.touchAction = 'pan-y'; // vertical swipes still scroll the page
+  canvas.style.cursor = 'grab';
   const onMove = (e: PointerEvent) => {
     pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
     pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
+    const r = canvas.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const now = performance.now(), dt = Math.max(8, now - brush.t) / 1000;
+    brush.over = x >= 0 && y >= 0 && x <= r.width && y <= r.height;
+    if (brush.t) { brush.vx = (x - brush.x) / dt; brush.vy = (y - brush.y) / dt; }
+    brush.x = x; brush.y = y; brush.t = now;
+    if (drag.on) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      drag.x = e.clientX; drag.y = e.clientY;
+      tower.rotation.y += dx * 0.011;
+      drag.vel = (dx * 0.011) / dt;
+      drag.tilt = THREE.MathUtils.clamp(drag.tilt + dy * 0.004, -0.35, 0.35);
+    }
   };
   window.addEventListener('pointermove', onMove, { passive: true });
+
+  // drag to turn the tower (with inertia)
+  const drag = { on: false, id: -1, x: 0, y: 0, vel: 0, tilt: 0 };
+  const onDown = (e: PointerEvent) => {
+    if (e.button !== 0) return;
+    drag.on = true; drag.id = e.pointerId; drag.x = e.clientX; drag.y = e.clientY; drag.vel = 0;
+    canvas.setPointerCapture(e.pointerId);
+    canvas.style.cursor = 'grabbing';
+  };
+  const onUp = (e: PointerEvent) => {
+    if (!drag.on || e.pointerId !== drag.id) return;
+    drag.on = false;
+    canvas.style.cursor = 'grab';
+  };
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('pointerleave', () => { brush.over = false; });
   let scroll = 0;
+
+  const tipV = new THREE.Vector3();
+  function rustle(dt: number, time: number) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const speed = Math.hypot(brush.vx, brush.vy);
+    const active = brush.over && !drag.on && speed > 40 && performance.now() - brush.t < 120;
+    const radius = Math.max(46, Math.min(w, h) * 0.075);
+    const k = 70, c = 6.5, amp = Math.min(speed, 2400) / 2400;
+    for (const L of leaves) {
+      if (active) {
+        tipV.copy(L.tip);
+        L.mesh.localToWorld(tipV).project(camera);
+        const sx = (tipV.x + 1) * 0.5 * w, sy = (1 - tipV.y) * 0.5 * h;
+        const d = Math.hypot(sx - brush.x, sy - brush.y);
+        if (d < radius) {
+          const f = (1 - d / radius) * amp * 26 * dt * 60;
+          L.vx += (brush.vy / (speed || 1)) * f * 0.35 + (rand() - 0.5) * f * 0.2;
+          L.vz += -(brush.vx / (speed || 1)) * f * 0.35;
+        }
+      }
+      L.vx += (-k * L.ox - c * L.vx) * dt;
+      L.vz += (-k * L.oz - c * L.vz) * dt;
+      L.ox = THREE.MathUtils.clamp(L.ox + L.vx * dt, -0.9, 0.9);
+      L.oz = THREE.MathUtils.clamp(L.oz + L.vz * dt, -0.9, 0.9);
+      const idle = reduced ? 0 : Math.sin(time * 1.7 + L.phase) * 0.035;
+      L.mesh.rotation.x = L.base + L.ox + idle;
+      L.mesh.rotation.z = L.oz + idle * 0.5;
+    }
+  }
 
   // ---------- loop ----------
   let visible = true, raf = 0, last = performance.now(), t = reduced ? 99 : 0, spin = 0.6;
@@ -257,14 +328,19 @@ export function mountTower(container: HTMLElement, opts: { reducedMotion?: boole
       dropGeo.attributes.position.needsUpdate = true;
     }
 
-    // idle motion
+    // idle motion + drag inertia
     spin = THREE.MathUtils.lerp(spin, t < T_COLUMN[1] ? 0.55 : 0.16, 0.02);
-    tower.rotation.y += dt * (reduced ? 0 : spin);
-    pointer.x += (pointer.tx - pointer.x) * 0.05;
-    pointer.y += (pointer.ty - pointer.y) * 0.05;
-    tower.rotation.x = pointer.y * 0.06;
-    tower.rotation.z = -pointer.x * 0.04;
-    camera.position.x = pointer.x * 0.9;
+    if (!drag.on) {
+      tower.rotation.y += dt * ((reduced ? 0 : spin) + drag.vel);
+      drag.vel *= Math.exp(-2.6 * dt);
+      drag.tilt *= Math.exp(-3 * dt);
+    }
+    pointer.x += (pointer.tx - pointer.x) * 0.09;
+    pointer.y += (pointer.ty - pointer.y) * 0.09;
+    tower.rotation.x = pointer.y * 0.09 + drag.tilt;
+    tower.rotation.z = -pointer.x * 0.06;
+    rustle(dt, t);
+    camera.position.x = pointer.x * 1.3;
     camera.position.y = 4.4 + scroll * 2.5;
     camera.lookAt(target.x, target.y + scroll * 1.2, target.z);
   }
@@ -289,6 +365,9 @@ export function mountTower(container: HTMLElement, opts: { reducedMotion?: boole
       cancelAnimationFrame(raf);
       io.disconnect(); ro.disconnect();
       window.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
       document.removeEventListener('visibilitychange', onVis);
       renderer.dispose();
       scene.traverse((o) => {
