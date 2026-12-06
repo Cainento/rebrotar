@@ -87,6 +87,7 @@ O símbolo **Broto em Camadas** é um broto cortado por linhas horizontais, como
 npm run brand          # logo (SVG/PNG), ícones do site e brand.json
 npm run brand:social   # posts, stories, destaques, capas e imagem de compartilhamento
 npm run brand:motion   # animação do logo em MP4, WebM (com transparência) e GIF
+npm run brand:instagram  # kit do Instagram: perfil, 9 posts de lançamento, stories, capas (ver brand/instagram/LEIA-ME.md)
 npm run brand:all      # tudo acima
 ```
 

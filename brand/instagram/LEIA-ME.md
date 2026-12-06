@@ -1,0 +1,82 @@
+# Instagram do Rebrotar
+
+Tudo o que é preciso para abrir e lançar o perfil: foto, bio, destaques, os 9 primeiros posts, modelos de story, capas de reel, legendas e um plano para as primeiras semanas.
+
+Veja `previa-do-perfil.png` para ter a ideia de como o perfil fica com tudo publicado.
+
+## O que tem aqui
+
+| Pasta | Conteúdo |
+|---|---|
+| `perfil/` | `foto-de-perfil.png` (1080 × 1080, já funciona no recorte redondo) e `bio.txt` |
+| `feed/` | 9 posts em 3:4 (1080 × 1440), numerados na ordem de publicação. Cada pasta é um post; carrosséis têm várias imagens (`01.jpg`, `02.jpg`…) |
+| `stories/` | Modelos 1080 × 1920: convite com link, caixinha de perguntas, quiz, diário do protótipo e uma moldura transparente para fotos de bastidores |
+| `reels/` | Duas capas de reel e o vídeo de abertura com o logo animado |
+| `destaques/` | 6 capas de destaque: Ciclo, Protótipo, Oficina, Cultivo, Comunidade, Código aberto |
+| `legendas.md` | Legenda, texto alternativo de cada imagem e hashtags de cada post |
+| `src/` | O HTML de cada peça (abra no navegador para ver ou ajustar) |
+
+Todo o texto das peças vem do site, então o Instagram nunca diz algo que o site não diz.
+
+## 1. Montar o perfil
+
+1. **Nome de usuário:** `@rebrotar`. Se estiver ocupado: `@rebrotar.go`, `@projetorebrotar` ou `@rebrotar.goianesia`. Usando outro, troque `HANDLE` em `brand/scripts/build-instagram.mjs` e rode `npm run brand:instagram` para atualizar todas as peças.
+2. **Conta profissional** (Configurações → Tipo de conta). Categoria: **Organização comunitária**.
+3. **Nome** (aparece na busca): `Rebrotar · Hidroponia e 3D`
+4. **Foto:** `perfil/foto-de-perfil.png`
+5. **Bio:** copie `perfil/bio.txt` (144 de 150 caracteres):
+   ```
+   Plástico que vira torre. Torre que vira comida. 🌱
+   Reciclagem · Impressão 3D · Hidroponia
+   Protótipo em desenvolvimento · Goianésia–GO
+   👇 Participe
+   ```
+6. **Link:** `https://rebrotar-mauve.vercel.app`, com o título "Participe". Troque pelo domínio quando ele existir.
+7. **Botões de contato:** só o WhatsApp do projeto (o mesmo do site). E-mail quando a caixa do projeto existir. Nunca números pessoais.
+8. **Depois de abrir:** coloque o perfil em `src/config.ts` (`social.instagram`) para o link aparecer no site.
+
+## 2. Lançamento
+
+Publique os 3 primeiros no mesmo dia, para quem chegar não encontrar o perfil vazio. Depois, um a cada dois dias.
+
+| Quando | O quê |
+|---|---|
+| Dia 1 | Posts **01**, **02** e **03** (nessa ordem). Story `convite-link` com o sticker de link para o site |
+| Dia 2 | Reel de abertura. Story `pergunta` |
+| Dia 3 | Post **04** |
+| Dia 5 | Post **05**. Story com o post 05 compartilhado |
+| Dia 7 | Post **06**. Story `quiz` (resposta: nem todo plástico reciclado pode tocar a água; mostre o post 06 depois) |
+| Dia 9 | Post **07** |
+| Dia 11 | Post **08** |
+| Dia 13 | Post **09**. Story `convite-link` de novo |
+
+A ordem foi pensada para o grid: claro e escuro se alternam em xadrez quando os 9 estiverem no ar.
+
+**Depois do lançamento** (ritmo sustentável): 2 posts por semana, 1 reel por semana (o **Diário do protótipo**, com vídeo real da oficina) e stories sempre que houver bastidores.
+
+## 3. Stories e destaques
+
+- **Usar um modelo:** salve a imagem no celular, abra como story e coloque o sticker (link, pergunta, quiz) sobre a área tracejada. A área tracejada some quando o sticker fica em cima.
+- **Moldura de bastidores** (`moldura-bastidores.png`, fundo transparente): abra uma foto real como story e adicione a moldura como figurinha de foto, ou monte no Canva/CapCut.
+- **Diário:** escreva sobre as linhas com a ferramenta de texto.
+- **Destaques:** crie cada um só quando houver stories reais para ele (destaque vazio parece abandonado). Ao criar, escolha a capa em `destaques/`. Sugestão de início: **Ciclo** (os slides do post 03 como stories) e **Protótipo**.
+
+## 4. Regras da marca no Instagram
+
+- **Nada inventado.** Sem números de impacto, depoimentos ou fotos de "comunidade" que não sejam reais. Métricas só a partir do piloto.
+- **Fotos de pessoas só com autorização** (LGPD). Crianças e adolescentes: só com autorização de quem é responsável, e de preferência sem o rosto. Pergunte antes de marcar alguém.
+- **Sempre protótipo.** Enquanto a torre estiver em desenho, diga isso.
+- **Contato:** só o WhatsApp do projeto. A Goianésia 3D não aparece. Nenhum patrocinador é exibido.
+- **Acessível:** texto alternativo em toda imagem (`legendas.md`), legenda em todo vídeo com fala, emojis com moderação e no fim das frases.
+- **Visual:** use os modelos. Para algo novo, siga as cores do manual da marca (`/marca` no site): verde-floresta como base e uma cor vibrante por peça.
+
+## 5. Criar peças novas
+
+As peças são geradas por `brand/scripts/build-instagram.mjs`. Para mudar um texto, edite o site (`src/i18n/pt.ts`) ou o script e rode:
+
+```bash
+npm run brand:instagram            # tudo
+node brand/scripts/build-instagram.mjs 07-prototipo   # só um post
+```
+
+Para um post novo, copie um bloco do script (cada post é um bloco comentado, como `// 07 · O protótipo`) e troque o texto. O manual da marca completo está em `/marca` no site.

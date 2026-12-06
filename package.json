@@ -14,6 +14,7 @@
     "brand": "node brand/scripts/build-logo.mjs && node brand/scripts/export-png.mjs && node brand/scripts/sync-public.mjs",
     "brand:social": "node brand/scripts/build-social.mjs",
     "brand:motion": "node brand/scripts/build-motion.mjs",
+    "brand:instagram": "node brand/scripts/build-instagram.mjs",
     "brand:all": "npm run brand && npm run brand:social && npm run brand:motion && node brand/scripts/sync-public.mjs"
   },
   "dependencies": {

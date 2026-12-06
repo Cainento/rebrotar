@@ -1,0 +1,38 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>@font-face{font-family:'Bricolage';font-weight:500;font-display:block;src:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Bricolage';font-weight:700;font-display:block;src:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-700-normal.woff2') format('woff2')}
+@font-face{font-family:'Bricolage';font-weight:800;font-display:block;src:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:400;font-display:block;src:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;font-display:block;src:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-display:block;src:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Mono';font-weight:500;font-display:block;src:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Mono';font-weight:700;font-display:block;src:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2') format('woff2')}
+:root{--floresta:#0F2E28;--papel:#F4EEDF;--broto:#C3E14B;--folha:#3E9B4F;--solar:#FF6A3D;--sol:#FFB938;--agua:#3EA6B4;--nevoa:#DCE8D6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden}
+body{font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+.frame{position:relative;width:100vw;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.dark{background:var(--floresta);color:var(--papel)}
+.light{background:var(--papel);color:var(--floresta)}
+.grain::after{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");opacity:.22;mix-blend-mode:overlay;pointer-events:none}
+.light.grain::after{mix-blend-mode:multiply;opacity:.12}
+.display{font-family:Bricolage;font-weight:800;letter-spacing:-.035em;line-height:.94}
+.mono{font-family:Mono;font-weight:500;text-transform:uppercase;letter-spacing:.12em}
+/* text printed in layers: color ramp + layer gaps */
+.layers{background:linear-gradient(to top,var(--solar),var(--sol) 40%,var(--broto) 85%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-mask-image:repeating-linear-gradient(to bottom,#000 0 var(--lp,9px),transparent var(--lp,9px) calc(var(--lp,9px) + var(--lg,3px)));padding-bottom:.08em}
+.light .layers{background-image:linear-gradient(to top,var(--solar) 10%,#E39A1C 45%,var(--folha) 85%)}
+.lines{position:absolute;pointer-events:none;background:repeating-linear-gradient(to bottom,currentColor 0 var(--lp,10px),transparent var(--lp,10px) calc(var(--lp,10px) + var(--lg,6px)))}
+svg{display:block}
+
+    body{background:#fff;color:#111;font-family:Inter} .wrap{padding:60px 40px}
+    .hd{display:flex;align-items:center;gap:60px} .av{width:230px;height:230px;border-radius:50%;background:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/perfil/foto-de-perfil.png') center/cover}
+    .h{font-size:44px;font-weight:600} .st{display:flex;gap:46px;margin-top:20px;font-size:30px;color:#333}
+    .nm{font-size:32px;font-weight:600;margin-top:36px} .bio{font-size:31px;line-height:1.4;white-space:pre-line;margin-top:6px} .lnk{font-size:31px;color:#00376b;margin-top:6px}
+    .hl{display:flex;gap:30px;margin-top:44px} .hl div{text-align:center;font-size:24px;width:150px} .hl i{display:block;width:140px;height:140px;border-radius:50%;margin:0 auto 12px;border:3px solid #ddd;background-size:cover;background-position:center}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:50px} .grid i{aspect-ratio:3/4;background-size:cover;background-position:center}</style></head><body style="width:1080px;height:2420px"><div class="wrap"><div class="hd"><div class="av"></div><div><div class="h">rebrotar</div><div class="st"><span><b>9</b> posts</span><span><b>—</b> seguidores</span></div></div></div>
+     <div class="nm">Rebrotar</div><div class="bio">Plástico que vira torre. Torre que vira comida. 🌱
+Reciclagem · Impressão 3D · Hidroponia
+Protótipo em desenvolvimento · Goianésia–GO
+👇 Participe</div><div class="lnk">rebrotar-mauve.vercel.app</div>
+     <div class="hl"><div><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/destaques/1-ciclo.png')"></i>Ciclo</div><div><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/destaques/2-prototipo.png')"></i>Protótipo</div><div><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/destaques/3-oficina.png')"></i>Oficina</div><div><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/destaques/4-cultivo.png')"></i>Cultivo</div><div><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/destaques/5-comunidade.png')"></i>Comunidade</div><div><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/destaques/6-codigo-aberto.png')"></i>Código aberto</div></div></div>
+     <div class="grid"><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/feed/09-participe/01.jpg')"></i><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/feed/08-codigo-aberto/01.jpg')"></i><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/feed/07-prototipo/01.jpg')"></i><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/feed/06-compromissos/01.jpg')"></i><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/feed/05-quem-faz/01.jpg')"></i><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/feed/04-por-que/01.jpg')"></i><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/feed/03-o-ciclo/01.jpg')"></i><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/feed/02-o-que-e/01.jpg')"></i><i style="background-image:url('file:///D:/Users/Cainan/Documents/Projects/rebrotar/brand/instagram/feed/01-manifesto/01.jpg')"></i></div></body></html>

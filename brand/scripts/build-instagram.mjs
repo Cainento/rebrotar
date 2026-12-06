@@ -1,0 +1,245 @@
+// Rebrotar Instagram kit: profile, launch grid (9 posts, carousels), story templates, reel covers, highlights.
+// Run: npm run brand:instagram  (or: node brand/scripts/build-instagram.mjs [filter])
+// Copy comes from the site (src/i18n/pt.ts) so the feed never says anything the site doesn't.
+// Output: brand/instagram/**.jpg (+ HTML sources in brand/instagram/src). Guide: brand/instagram/LEIA-ME.md
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ROOT, C, layered } from './logo-core.mjs';
+import { ICONS, SCENES } from './icons.mjs';
+import { sym, lockH, page, render } from './social-core.mjs';
+
+// site copy (pt.ts is plain data: strip the TS export and evaluate it)
+const ptSrc = fs.readFileSync(path.join(ROOT, 'src/i18n/pt.ts'), 'utf8');
+const pt = new Function(ptSrc.replace(/^\/\/.*$/m, '').replace(/export type.*$/m, '').replace('} as const;', '};').replace('export const pt =', 'return'))();
+
+const HANDLE = '@rebrotar'; // change here once the handle is registered, then re-run
+const OUT = path.join(ROOT, 'brand', 'instagram');
+const W = 1080, H = 1440; // 3:4: shows whole in the feed and in the profile grid
+const uid = () => Math.random().toString(36).slice(2, 7);
+const scene = (k, dark) => `<svg viewBox="0 0 120 120">${layered(SCENES[k](), { color: dark ? 'ramp-dark' : 'ramp-light', idPrefix: 'sc' + uid(), center: false, bottom: 118 }).markup}</svg>`;
+const icon = (k, dark) => `<svg viewBox="0 0 120 120">${layered(ICONS[k](), { color: dark ? 'ramp-dark' : 'ramp-light', idPrefix: 'ic' + uid(), center: false, bottom: 116 }).markup}</svg>`;
+const fileURL = (p) => pathToFileURL(path.join(ROOT, p)).href;
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+// ---------------- feed ----------------
+const FEED_CSS = `
+.frame{padding:100px 88px 92px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:22px;position:relative;z-index:2}
+.dark .top{color:var(--broto)} .light .top{color:#9A3412}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:21px;margin-top:auto;padding-top:48px;position:relative;z-index:2}
+.foot svg{height:50px;width:auto}
+.foot .mono{opacity:.72}
+.main{margin-top:auto;position:relative;z-index:2}
+.kick{font-size:24px;display:block;margin-bottom:26px}
+.dark .kick{color:var(--sol)} .light .kick{color:#9A3412}
+h1{font-size:112px} h2{font-size:84px}
+h1 .layers,h2 .layers{--lp:10px;--lg:4px}
+h1 .layers{display:block}
+.lead{font-size:35px;line-height:1.36;margin-top:34px;max-width:880px;opacity:.88}
+.swipe{display:inline-flex;align-items:center;gap:14px;margin-top:44px;font-size:22px;padding:18px 28px;border-radius:999px}
+.dark .swipe{background:rgba(195,225,75,.12);color:var(--broto)} .light .swipe{background:rgba(15,46,40,.07);color:var(--floresta)}
+.bgsym{position:absolute;right:-90px;top:110px;width:560px;opacity:.07;z-index:1}
+.lines{right:-40px;top:130px;width:300px;height:380px;opacity:.05}
+.dark .lines{color:var(--papel)} .light .lines{color:var(--floresta)}
+.rows{list-style:none;margin-top:48px}
+.rows li{display:grid;grid-template-columns:96px 1fr;gap:10px 18px;padding:28px 0;border-top:3px solid currentColor}
+.rows li:last-child{border-bottom:3px solid currentColor}
+.rows .n{font-size:24px;padding-top:10px}
+.dark .rows .n{color:var(--sol)} .light .rows .n{color:#9A3412}
+.rows b{font-family:Bricolage;font-weight:800;font-size:46px;letter-spacing:-.03em;line-height:1}
+.rows span.v{grid-column:2;font-size:28px;line-height:1.35;opacity:.82}
+.rows .t{font-size:33px;line-height:1.3;font-weight:500}
+.rows.compact li{grid-template-columns:1fr auto;align-items:center;padding:26px 0} .rows.compact .n{display:none} .rows.compact .chip{grid-column:auto!important;margin:0}
+.chip{justify-self:start;font-size:19px;padding:9px 16px;border-radius:999px;margin-top:6px}
+.chip.rec{background:var(--solar);color:var(--floresta)} .chip.cert{background:var(--agua);color:var(--floresta)} .chip.soon{background:rgba(195,225,75,.16);color:var(--broto)}
+.light .chip.soon{background:rgba(15,46,40,.08);color:var(--floresta)}`;
+
+const post = (theme, n, total, tag, inner, { bg = '' } = {}) => page(W, H, FEED_CSS,
+  `<div class="frame ${theme} grain">${bg}
+    <div class="top mono"><span>${tag}</span><span>${total > 1 ? `${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}` : 'Rebrotar'}</span></div>
+    ${inner}
+    <div class="foot"><span>${lockH(theme === 'dark')}</span><span class="mono">${HANDLE}</span></div></div>`);
+
+const swipe = '<span class="swipe mono">Arraste <span aria-hidden="true">→</span></span>';
+const titleHTML = (lines, layeredLast = true) => lines.map((l, i) => (layeredLast && i === lines.length - 1 && lines.length > 1 ? `<span class="layers">${l}</span>` : l)).join(' ');
+
+const cover = (theme, tag, total, lines, { sub = '', layeredLast = true, size = 112 } = {}) =>
+  post(theme, 1, total, tag, `<div class="main"><h1 class="display" style="font-size:${size}px">${titleHTML(lines, layeredLast)}</h1>${sub ? `<p class="lead">${sub}</p>` : ''}${total > 1 ? swipe : ''}</div>`,
+    { bg: `<div class="lines"></div><div class="bgsym">${sym(theme === 'dark' ? C.papel : C.floresta)}</div>` });
+const text = (theme, n, total, tag, kick, title, body) =>
+  post(theme, n, total, tag, `<div class="main">${kick ? `<span class="kick mono">${kick}</span>` : ''}<h2 class="display">${title}</h2>${body ? `<p class="lead">${body}</p>` : ''}</div>`);
+const rows = (theme, n, total, tag, title, items, { note = '', compact = false } = {}) =>
+  post(theme, n, total, tag, `<div class="main"><h2 class="display" style="font-size:72px">${title}</h2><ol class="rows${compact ? ' compact' : ''}">${items.map((it) =>
+    `<li><span class="n mono">${it.n ?? ''}</span>${it.t ? `<span class="t">${it.t}</span>` : `<b>${it.k}</b>`}${it.v ? `<span class="v">${it.v}</span>` : ''}${it.chip ? `<span class="chip mono ${it.chip[0]}" style="grid-column:2">${it.chip[1]}</span>` : ''}</li>`).join('')}</ol>${note ? `<span class="swipe mono">${note}</span>` : ''}</div>`);
+
+const F = {}; // name → template; name = feed/<nn-slug>/<nn>
+
+// 01 · Manifesto (single)
+F['feed/01-manifesto/01'] = post('dark', 1, 1, pt.manifesto.eyebrow,
+  `<div class="main"><h1 class="display" style="font-size:124px">${pt.hero.titleA}</h1><h1 class="display layers" style="font-size:124px;margin-top:30px;--lp:11px;--lg:4px">${pt.hero.titleB}</h1>
+   <p class="lead" style="margin-top:44px">${pt.hero.pillars.map((p) => p.k).join(' · ')}</p></div>`,
+  { bg: '<div class="lines"></div>' });
+
+// 02 · O que é o Rebrotar
+{
+  const k = 'feed/02-o-que-e', N = 5, tag = 'Prazer, Rebrotar';
+  F[`${k}/01`] = cover('light', tag, N, ['Plástico que vira torre.', 'Torre que vira comida.', 'Conhecimento que vira rede.'], { size: 100 });
+  F[`${k}/02`] = text('light', 2, N, tag, 'O que é', 'Um projeto social de Goianésia–GO.', pt.hero.lead);
+  F[`${k}/03`] = rows('light', 3, N, tag, 'Três pilares', pt.hero.pillars.map((p, i) => ({ n: `0${i + 1}`, k: p.k, v: p.v })));
+  F[`${k}/04`] = rows('light', 4, N, tag, pt.roadmap.title, pt.roadmap.steps.map((s, i) => ({
+    n: `0${i + 1}`, k: s.k, v: s.v, chip: s.state === 'done' ? ['cert', 'Feito'] : s.state === 'now' ? ['rec', 'Agora'] : null,
+  })));
+  F[`${k}/05`] = text('light', 5, N, tag, 'Participe', 'Com a comunidade, e com o conhecimento aberto.', 'Voluntários, makers, famílias, catadores e parceiros: tem lugar para você. Link na bio.');
+}
+
+// 03 · O ciclo (scenes from the site)
+{
+  const k = 'feed/03-o-ciclo', st = pt.ciclo.steps, N = st.length + 2, tag = pt.ciclo.eyebrow;
+  F[`${k}/01`] = cover('dark', tag, N, ['Do lixo à colheita,', 'e de volta para a comunidade.'], { size: 104 });
+  st.forEach((s, i) => {
+    F[`${k}/${String(i + 2).padStart(2, '0')}`] = post('dark', i + 2, N, tag,
+      `<div class="scene" style="width:520px;height:520px;margin:30px auto 0;position:relative;z-index:2">${scene(s.k, true)}</div>
+       <div class="main" style="margin-top:auto"><span class="kick mono">Etapa ${s.n}</span><h2 class="display" style="font-size:80px">${s.title}</h2><p class="lead" style="font-size:32px;margin-top:24px">${s.text}</p></div>`);
+  });
+  F[`${k}/${String(N).padStart(2, '0')}`] = text('dark', N, N, tag, 'O ciclo se replica ↻', 'Não é uma máquina.', pt.ciclo.lead);
+}
+
+// 04 · Por que existimos
+{
+  const k = 'feed/04-por-que', it = pt.problema.items, N = it.length + 1, tag = pt.problema.eyebrow;
+  F[`${k}/01`] = cover('light', tag, N, ['Quatro coisas', 'que queremos mudar.']);
+  it.forEach((x, i) => { F[`${k}/0${i + 2}`] = text('light', i + 2, N, tag, x.n, x.k, x.v); });
+}
+
+// 05 · Quem faz (founders' photos, as on the site)
+{
+  const k = 'feed/05-quem-faz', ps = pt.quem.people, N = ps.length + 1, tag = pt.quem.eyebrow;
+  F[`${k}/01`] = cover('dark', tag, N, ['Gente daqui,', 'construindo com gente daqui.'], { size: 104 });
+  ps.forEach((p, i) => {
+    F[`${k}/0${i + 2}`] = page(W, H, FEED_CSS + `
+      .ph{height:780px;background:url('${fileURL(`public${p.photo}-960.webp`)}') ${p.photoPos ?? '50% 30%'}/cover}
+      .card{flex:1;padding:52px 88px 92px;display:flex;flex-direction:column}
+      .card .top{margin-bottom:22px}
+      blockquote{font-family:Bricolage;font-weight:700;font-size:44px;line-height:1.14;letter-spacing:-.02em;margin-top:26px;color:var(--broto)}`,
+      `<div class="frame dark grain" style="padding:0"><div class="ph"></div><div class="card">
+        <div class="top mono"><span>${p.role}</span><span>${String(i + 2).padStart(2, '0')} / ${String(N).padStart(2, '0')}</span></div>
+        <h2 class="display" style="font-size:88px">${p.name}</h2><blockquote>“${p.quote}”</blockquote>
+        <div class="foot"><span>${lockH(true)}</span><span class="mono">${HANDLE}</span></div></div></div>`);
+  });
+}
+
+// 06 · Compromissos
+{
+  const k = 'feed/06-compromissos', c = pt.compromissos, N = 4, tag = c.eyebrow;
+  F[`${k}/01`] = cover('light', tag, N, ['Confiança também', 'é infraestrutura.'], { sub: c.lead });
+  F[`${k}/02`] = rows('light', 2, N, tag, c.a.title, c.a.items.map((t, i) => ({ n: `0${i + 1}`, t })));
+  F[`${k}/03`] = rows('light', 3, N, tag, c.b.title, c.b.items.map((t, i) => ({ n: `0${i + 1}`, t })));
+  F[`${k}/04`] = text('light', 4, N, tag, 'A regra', 'Segurança vem antes do volume.', c.rule);
+}
+
+// 07 · O protótipo (honest status)
+{
+  const k = 'feed/07-prototipo', p = pt.prototipo, N = 4, tag = p.eyebrow;
+  F[`${k}/01`] = cover('dark', tag, N, ['Começar simples.', 'Aprender rápido.']);
+  F[`${k}/02`] = text('dark', 2, N, tag, p.honesty.label, 'A Torre Rebrotar está em desenho.', p.honesty.text);
+  F[`${k}/03`] = rows('dark', 3, N, tag, p.blueprint.title, p.blueprint.parts.map((x) => ({ k: x.label, chip: x.kind === 'rec' ? ['rec', 'Reciclado'] : ['cert', 'Certificado'] })), { compact: true, note: p.blueprint.note });
+  F[`${k}/04`] = rows('dark', 4, N, tag, p.measure.title, p.measure.items.map((x, i) => ({ n: `0${i + 1}`, k: x.k, v: x.v })), { note: `Números reais: ${p.measure.empty}` });
+}
+
+// 08 · Código aberto
+{
+  const k = 'feed/08-codigo-aberto', a = pt.aberto, N = 3, tag = a.eyebrow;
+  F[`${k}/01`] = cover('light', tag, N, ['Se funciona,', 'o conhecimento não fica trancado.'], { size: 100 });
+  F[`${k}/02`] = rows('light', 2, N, tag, 'O que vamos publicar', a.files.map((f) => ({ n: f.k.split(' ')[0], k: f.title, v: f.v, chip: ['soon', a.soon] })));
+  F[`${k}/03`] = text('light', 3, N, tag, 'Uma rede, não uma franquia', 'Qualquer território pode criar seu núcleo.', a.network.text);
+}
+
+// 09 · Participe
+{
+  const k = 'feed/09-participe', p = pt.participe, N = 3, tag = p.eyebrow;
+  F[`${k}/01`] = cover('dark', tag, N, ['Escolha', 'por onde entrar.']);
+  F[`${k}/02`] = rows('dark', 2, N, tag, 'Três jeitos de participar', p.tabs.map((t, i) => ({ n: `0${i + 1}`, k: t.label, v: t.intro })));
+  F[`${k}/03`] = post('dark', 3, N, tag, `<div class="main"><h2 class="display">Responda em <span class="layers">dois minutos.</span></h2>
+    <p class="lead">A gente lê tudo e responde pelo contato que você deixar.</p>
+    <span class="swipe mono" style="background:var(--broto);color:var(--floresta)">Link na bio · ou chame no WhatsApp</span></div>`);
+}
+
+// ---------------- stories (1080×1920; keep text out of the top 250 px and bottom 340 px) ----------------
+const STORY_CSS = `
+.frame{padding:250px 90px 340px;align-items:center;text-align:center}
+.tag{font-size:24px;color:var(--broto)} .light .tag{color:#9A3412}
+.lk svg{height:60px;width:auto}
+h1{font-size:110px;margin-top:40px} h1 .layers{--lp:10px;--lg:4px}
+.slot{width:100%;border:4px dashed rgba(195,225,75,.45);border-radius:40px;display:grid;place-items:center;font-size:22px;color:rgba(195,225,75,.75)}
+.light .slot{border-color:rgba(15,46,40,.28);color:rgba(15,46,40,.55)}
+.hint{font-size:20px;opacity:.6;margin-top:24px}`;
+const S = {};
+const story = (theme, inner) => page(1080, 1920, STORY_CSS, `<div class="frame ${theme} grain">${inner}</div>`);
+
+S['stories/convite-link'] = story('dark', `<div class="lk">${lockH(true)}</div>
+  <div style="width:420px;margin-top:70px">${sym('ramp-dark')}</div>
+  <h1 class="display">Cultivando novas <span class="layers">possibilidades.</span></h1>
+  <div class="slot mono" style="height:190px;margin-top:auto">Sticker de link aqui ↓</div><span class="hint mono">${pt.hero.status}</span>`);
+S['stories/pergunta'] = story('dark', `<span class="tag mono">Caixinha</span>
+  <h1 class="display">Pergunte ao <span class="layers">Rebrotar.</span></h1>
+  <p style="font-size:34px;line-height:1.35;opacity:.85;margin-top:30px">Reciclagem, impressão 3D, hidroponia: o que você quer saber?</p>
+  <div class="slot mono" style="height:420px;margin-top:auto">Sticker de pergunta aqui</div>`);
+S['stories/quiz'] = story('light', `<span class="tag mono">Você sabia?</span>
+  <h1 class="display" style="font-size:96px">Plástico reciclado pode tocar a <span class="layers">água das plantas?</span></h1>
+  <div class="slot mono" style="height:460px;margin-top:auto">Sticker de quiz aqui</div>`);
+S['stories/diario'] = story('light', `<span class="tag mono">Diário do protótipo</span>
+  <h1 class="display" style="font-size:92px">Dia <span style="display:inline-block;width:220px;border-bottom:6px solid currentColor"></span></h1>
+  <div style="width:100%;margin-top:auto;text-align:left;display:grid;gap:34px">
+    ${['Hoje', 'Aprendemos', 'Próximo passo'].map((l) => `<div><span class="tag mono">${l}</span><div style="height:150px;border-bottom:3px solid rgba(15,46,40,.25)"></div></div>`).join('')}
+  </div>`);
+// transparent overlay for behind-the-scenes photos (add it as a photo sticker, or in any editor)
+S['stories/moldura-bastidores'] = page(1080, 1920, `
+  body{background:transparent} .frame{background:transparent}
+  .t,.b{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 70px}
+  .t{top:0;height:330px;padding-top:120px;background:linear-gradient(rgba(15,46,40,.92),rgba(15,46,40,0))}
+  .b{bottom:0;height:380px;padding-bottom:150px;align-items:flex-end;background:linear-gradient(rgba(15,46,40,0),rgba(15,46,40,.92))}
+  .t svg{height:54px;width:auto} .mono{font-size:22px;color:var(--papel)} .t .mono{color:var(--broto)}`,
+  `<div class="frame"><div class="t"><span>${lockH(true)}</span><span class="mono">Bastidores</span></div><div class="b"><span class="mono">${pt.hero.status}</span><span class="mono">${HANDLE}</span></div></div>`);
+
+// reel covers: the profile grid shows the middle 1080×1440, so everything sits inside it
+const REEL_CSS = `.frame{padding:300px 88px 300px} .tag{font-size:24px;color:var(--broto)} h1{font-size:118px;margin-top:30px} h1 .layers{--lp:11px;--lg:4px}
+.art{width:520px;margin:0 auto 50px} .foot{margin-top:auto;font-size:22px;opacity:.7;display:flex;justify-content:space-between}`;
+S['reels/capa-diario'] = page(1080, 1920, REEL_CSS, `<div class="frame dark grain"><div class="art">${icon('oficina', true)}</div>
+  <span class="tag mono">Diário do protótipo · Ep. 01</span><h1 class="display">Começando <span class="layers">do zero.</span></h1>
+  <div class="foot mono"><span>Rebrotar</span><span>${HANDLE}</span></div></div>`);
+S['reels/capa-ciclo'] = page(1080, 1920, REEL_CSS.replace('color:var(--broto)', 'color:#9A3412'), `<div class="frame light grain"><div class="art">${icon('ciclo', false)}</div>
+  <span class="tag mono">Em 30 segundos</span><h1 class="display">Como funciona <span class="layers">o ciclo.</span></h1>
+  <div class="foot mono"><span>Rebrotar</span><span>${HANDLE}</span></div></div>`);
+
+// ---------------- render ----------------
+const only = process.argv[2] ?? '';
+// JPEG (q92): Instagram re-encodes uploads as JPEG anyway, and PNG bloats on the grain texture
+await render({ ...F, ...S }, { out: OUT, src: path.join(OUT, 'src'), only, transparent: ['stories/moldura-bastidores'], jpeg: true });
+
+// profile assets: avatar + highlight covers come from the brand kit
+fs.mkdirSync(path.join(OUT, 'perfil'), { recursive: true });
+fs.mkdirSync(path.join(OUT, 'destaques'), { recursive: true });
+fs.mkdirSync(path.join(OUT, 'reels'), { recursive: true });
+fs.copyFileSync(path.join(ROOT, 'brand/export/avatar-floresta-1080.png'), path.join(OUT, 'perfil/foto-de-perfil.png'));
+const HL = { ciclo: '1-ciclo', torre: '2-prototipo', oficina: '3-oficina', agua: '4-cultivo', comunidade: '5-comunidade', aberto: '6-codigo-aberto' };
+for (const [k, name] of Object.entries(HL)) fs.copyFileSync(path.join(ROOT, `brand/social/ig-highlight-${k}.png`), path.join(OUT, `destaques/${name}.png`));
+fs.copyFileSync(path.join(ROOT, 'brand/motion/rebrotar-intro-1080x1920.mp4'), path.join(OUT, 'reels/reel-01-abertura.mp4'));
+
+// profile preview: how the grid reads once all 9 posts are up (newest first)
+if (!only || 'preview'.includes(only)) {
+  const covers = Object.keys(F).filter((n) => n.endsWith('/01')).reverse().map((n) => pathToFileURL(path.join(OUT, `${n}.jpg`)).href);
+  const hl = Object.entries(HL).map(([k, n]) => [pathToFileURL(path.join(OUT, `destaques/${n}.png`)).href, { ciclo: 'Ciclo', torre: 'Protótipo', oficina: 'Oficina', agua: 'Cultivo', comunidade: 'Comunidade', aberto: 'Código aberto' }[k]]);
+  const bio = fs.readFileSync(path.join(OUT, 'perfil/bio.txt'), 'utf8').trim();
+  await render({ 'previa-do-perfil': page(1080, 2420, `
+    body{background:#fff;color:#111;font-family:Inter} .wrap{padding:60px 40px}
+    .hd{display:flex;align-items:center;gap:60px} .av{width:230px;height:230px;border-radius:50%;background:url('${pathToFileURL(path.join(OUT, 'perfil/foto-de-perfil.png')).href}') center/cover}
+    .h{font-size:44px;font-weight:600} .st{display:flex;gap:46px;margin-top:20px;font-size:30px;color:#333}
+    .nm{font-size:32px;font-weight:600;margin-top:36px} .bio{font-size:31px;line-height:1.4;white-space:pre-line;margin-top:6px} .lnk{font-size:31px;color:#00376b;margin-top:6px}
+    .hl{display:flex;gap:30px;margin-top:44px} .hl div{text-align:center;font-size:24px;width:150px} .hl i{display:block;width:140px;height:140px;border-radius:50%;margin:0 auto 12px;border:3px solid #ddd;background-size:cover;background-position:center}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:50px} .grid i{aspect-ratio:3/4;background-size:cover;background-position:center}`,
+    `<div class="wrap"><div class="hd"><div class="av"></div><div><div class="h">${HANDLE.slice(1)}</div><div class="st"><span><b>9</b> posts</span><span><b>—</b> seguidores</span></div></div></div>
+     <div class="nm">Rebrotar</div><div class="bio">${esc(bio)}</div><div class="lnk">rebrotar-mauve.vercel.app</div>
+     <div class="hl">${hl.map(([u, l]) => `<div><i style="background-image:url('${u}')"></i>${l}</div>`).join('')}</div></div>
+     <div class="grid">${covers.map((u) => `<i style="background-image:url('${u}')"></i>`).join('')}</div>`) }, { out: OUT, src: path.join(OUT, 'src') });
+}

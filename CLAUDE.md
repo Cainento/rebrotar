@@ -8,7 +8,7 @@ Phases 1–3 are built and live (Astro 7 static site): the brand kit (`brand/`),
 
 Commands:
 - `npm run dev` / `npm run build` / `npm run preview` (port 4321)
-- `npm run brand` rebuilds the logo SVGs/PNGs and syncs `public/` + `src/generated/brand.json`; `brand:social`, `brand:motion`, `brand:all` rebuild the social kit and motion files
+- `npm run brand` rebuilds the logo SVGs/PNGs and syncs `public/` + `src/generated/brand.json`; `brand:social`, `brand:motion`, `brand:all` rebuild the social kit and motion files; `brand:instagram` rebuilds the Instagram launch kit in `brand/instagram/` (copy pulled from `pt.ts`; guide in `brand/instagram/LEIA-ME.md`, captions and alt text in `legendas.md`). Shared social styles live in `brand/scripts/social-core.mjs`
 - `node scripts/photos.mjs` crops founder photos from `content/fotos/` (originals, never served) into `public/fundadores/*.webp`
 - Deploy: push to `main` on GitHub (https://github.com/Cainento/rebrotar, public). Vercel builds it automatically (framework Astro, `npm run build`, which runs the brand-kit `prebuild` first) and publishes to https://rebrotar-mauve.vercel.app. Other branches and pull requests get preview URLs. `.gitignore` keeps out `content/fotos/` originals, the original PDF (it has personal phone numbers), `dist/` and the generated `public/marca/`.
 - `node scripts/a11y.mjs <url> [w] [h]` runs axe-core (WCAG 2.2 AA); `node scripts/overflow.mjs <url>` checks horizontal overflow 320–1180 px; `node scripts/tour.mjs <url> <outDir> [w] [h] [n]` takes scroll screenshots. Keep one-off test scripts out of the repo (use `node -e` or the scratchpad).
