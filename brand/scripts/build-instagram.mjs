@@ -1,10 +1,12 @@
 // Rebrotar Instagram kit: profile, launch grid (9 posts, carousels), story templates, reel covers, highlights.
 // Run: npm run brand:instagram  (or: node brand/scripts/build-instagram.mjs [filter])
 // Copy comes from the site (src/i18n/pt.ts) so the feed never says anything the site doesn't.
-// Output: brand/instagram/**.jpg (+ HTML sources in brand/instagram/src). Guide: brand/instagram/LEIA-ME.md
+// Output: brand/instagram/**.png, supersampled 2× (+ HTML sources in brand/instagram/src). Guide: brand/instagram/LEIA-ME.md
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { pathToFileURL } from 'node:url';
+import sharp from 'sharp';
 import { ROOT, C, layered } from './logo-core.mjs';
 import { ICONS, SCENES } from './icons.mjs';
 import { sym, lockH, page, render } from './social-core.mjs';
@@ -13,7 +15,7 @@ import { sym, lockH, page, render } from './social-core.mjs';
 const ptSrc = fs.readFileSync(path.join(ROOT, 'src/i18n/pt.ts'), 'utf8');
 const pt = new Function(ptSrc.replace(/^\/\/.*$/m, '').replace(/export type.*$/m, '').replace('} as const;', '};').replace('export const pt =', 'return'))();
 
-const HANDLE = '@rebrotar'; // change here once the handle is registered, then re-run
+const HANDLE = '@rebrotar.eco';
 const OUT = path.join(ROOT, 'brand', 'instagram');
 const W = 1080, H = 1440; // 3:4: shows whole in the feed and in the profile grid
 const uid = () => Math.random().toString(36).slice(2, 7);
@@ -34,14 +36,16 @@ const FEED_CSS = `
 .kick{font-size:24px;display:block;margin-bottom:26px}
 .dark .kick{color:var(--sol)} .light .kick{color:#9A3412}
 h1{font-size:112px} h2{font-size:84px}
-h1 .layers,h2 .layers{--lp:10px;--lg:4px}
+/* print layers: thin, relative to the type size */
+.layers{--lp:.05em;--lg:.022em}
 h1 .layers{display:block}
+.handle{text-transform:none;letter-spacing:.04em}
 .lead{font-size:35px;line-height:1.36;margin-top:34px;max-width:880px;opacity:.88}
 .swipe{display:inline-flex;align-items:center;gap:14px;margin-top:44px;font-size:22px;padding:18px 28px;border-radius:999px}
 .dark .swipe{background:rgba(195,225,75,.12);color:var(--broto)} .light .swipe{background:rgba(15,46,40,.07);color:var(--floresta)}
-.bgsym{position:absolute;right:-90px;top:110px;width:560px;opacity:.07;z-index:1}
-.lines{right:-40px;top:130px;width:300px;height:380px;opacity:.05}
-.dark .lines{color:var(--papel)} .light .lines{color:var(--floresta)}
+.wm{flex:1;min-height:0;display:flex;justify-content:flex-end;margin:40px -96px 44px 0;opacity:.075}
+.wm svg{height:100%;max-height:540px;width:auto}
+.has-wm .main{margin-top:0} .has-wm .foot{margin-top:0;padding-top:64px}
 .rows{list-style:none;margin-top:48px}
 .rows li{display:grid;grid-template-columns:96px 1fr;gap:10px 18px;padding:28px 0;border-top:3px solid currentColor}
 .rows li:last-child{border-bottom:3px solid currentColor}
@@ -55,18 +59,19 @@ h1 .layers{display:block}
 .chip.rec{background:var(--solar);color:var(--floresta)} .chip.cert{background:var(--agua);color:var(--floresta)} .chip.soon{background:rgba(195,225,75,.16);color:var(--broto)}
 .light .chip.soon{background:rgba(15,46,40,.08);color:var(--floresta)}`;
 
-const post = (theme, n, total, tag, inner, { bg = '' } = {}) => page(W, H, FEED_CSS,
-  `<div class="frame ${theme} grain">${bg}
+const wm = (theme) => `<div class="wm" aria-hidden="true">${sym(theme === 'dark' ? C.papel : C.floresta)}</div>`;
+const post = (theme, n, total, tag, inner, { mark = false } = {}) => page(W, H, FEED_CSS,
+  `<div class="frame ${theme} grain${mark ? ' has-wm' : ''}">
     <div class="top mono"><span>${tag}</span><span>${total > 1 ? `${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}` : 'Rebrotar'}</span></div>
-    ${inner}
-    <div class="foot"><span>${lockH(theme === 'dark')}</span><span class="mono">${HANDLE}</span></div></div>`);
+    ${mark ? wm(theme) : ''}${inner}
+    <div class="foot"><span>${lockH(theme === 'dark')}</span><span class="mono handle">${HANDLE}</span></div></div>`);
 
 const swipe = '<span class="swipe mono">Arraste <span aria-hidden="true">→</span></span>';
 const titleHTML = (lines, layeredLast = true) => lines.map((l, i) => (layeredLast && i === lines.length - 1 && lines.length > 1 ? `<span class="layers">${l}</span>` : l)).join(' ');
 
 const cover = (theme, tag, total, lines, { sub = '', layeredLast = true, size = 112 } = {}) =>
   post(theme, 1, total, tag, `<div class="main"><h1 class="display" style="font-size:${size}px">${titleHTML(lines, layeredLast)}</h1>${sub ? `<p class="lead">${sub}</p>` : ''}${total > 1 ? swipe : ''}</div>`,
-    { bg: `<div class="lines"></div><div class="bgsym">${sym(theme === 'dark' ? C.papel : C.floresta)}</div>` });
+    { mark: true });
 const text = (theme, n, total, tag, kick, title, body) =>
   post(theme, n, total, tag, `<div class="main">${kick ? `<span class="kick mono">${kick}</span>` : ''}<h2 class="display">${title}</h2>${body ? `<p class="lead">${body}</p>` : ''}</div>`);
 const rows = (theme, n, total, tag, title, items, { note = '', compact = false } = {}) =>
@@ -77,9 +82,9 @@ const F = {}; // name → template; name = feed/<nn-slug>/<nn>
 
 // 01 · Manifesto (single)
 F['feed/01-manifesto/01'] = post('dark', 1, 1, pt.manifesto.eyebrow,
-  `<div class="main"><h1 class="display" style="font-size:124px">${pt.hero.titleA}</h1><h1 class="display layers" style="font-size:124px;margin-top:30px;--lp:11px;--lg:4px">${pt.hero.titleB}</h1>
+  `<div class="main"><h1 class="display" style="font-size:124px">${pt.hero.titleA}</h1><h1 class="display layers" style="font-size:124px;margin-top:30px">${pt.hero.titleB}</h1>
    <p class="lead" style="margin-top:44px">${pt.hero.pillars.map((p) => p.k).join(' · ')}</p></div>`,
-  { bg: '<div class="lines"></div>' });
+  { mark: true });
 
 // 02 · O que é o Rebrotar
 {
@@ -112,21 +117,31 @@ F['feed/01-manifesto/01'] = post('dark', 1, 1, pt.manifesto.eyebrow,
   it.forEach((x, i) => { F[`${k}/0${i + 2}`] = text('light', i + 2, N, tag, x.n, x.k, x.v); });
 }
 
-// 05 · Quem faz (founders' photos, as on the site)
+// 05 · Quem faz (founders' photos, as on the site). Uses the local originals when present (content/fotos is gitignored:
+// never committed); falls back to the site's 960 px WebP, which is visibly softer at 1080.
+const ORIGINALS = { '/fundadores/avila': 'content/fotos/avila-original.jpg', '/fundadores/mayra': 'content/fotos/mayra-original.jpeg' };
+async function photoURL(photo) {
+  const orig = ORIGINALS[photo] && path.join(ROOT, ORIGINALS[photo]);
+  if (!orig || !fs.existsSync(orig)) return fileURL(`public${photo}-960.webp`);
+  const tmp = path.join(os.tmpdir(), `rebrotar-ig-${path.basename(photo)}.png`);
+  await sharp(orig).rotate().resize({ width: W * 2, kernel: 'lanczos3' }).png().toFile(tmp); // 2× for the supersampled render
+  return pathToFileURL(tmp).href;
+}
 {
   const k = 'feed/05-quem-faz', ps = pt.quem.people, N = ps.length + 1, tag = pt.quem.eyebrow;
   F[`${k}/01`] = cover('dark', tag, N, ['Gente daqui,', 'construindo com gente daqui.'], { size: 104 });
-  ps.forEach((p, i) => {
+  for (const [i, p] of ps.entries()) {
+    const ph = await photoURL(p.photo);
     F[`${k}/0${i + 2}`] = page(W, H, FEED_CSS + `
-      .ph{height:780px;background:url('${fileURL(`public${p.photo}-960.webp`)}') ${p.photoPos ?? '50% 30%'}/cover}
+      .ph{height:780px;background:url('${ph}') ${p.photoPos ?? '50% 30%'}/cover}
       .card{flex:1;padding:52px 88px 92px;display:flex;flex-direction:column}
       .card .top{margin-bottom:22px}
       blockquote{font-family:Bricolage;font-weight:700;font-size:44px;line-height:1.14;letter-spacing:-.02em;margin-top:26px;color:var(--broto)}`,
       `<div class="frame dark grain" style="padding:0"><div class="ph"></div><div class="card">
         <div class="top mono"><span>${p.role}</span><span>${String(i + 2).padStart(2, '0')} / ${String(N).padStart(2, '0')}</span></div>
         <h2 class="display" style="font-size:88px">${p.name}</h2><blockquote>“${p.quote}”</blockquote>
-        <div class="foot"><span>${lockH(true)}</span><span class="mono">${HANDLE}</span></div></div></div>`);
-  });
+        <div class="foot"><span>${lockH(true)}</span><span class="mono handle">${HANDLE}</span></div></div></div>`);
+  }
 }
 
 // 06 · Compromissos
@@ -170,7 +185,8 @@ const STORY_CSS = `
 .frame{padding:250px 90px 340px;align-items:center;text-align:center}
 .tag{font-size:24px;color:var(--broto)} .light .tag{color:#9A3412}
 .lk svg{height:60px;width:auto}
-h1{font-size:110px;margin-top:40px} h1 .layers{--lp:10px;--lg:4px}
+h1{font-size:110px;margin-top:40px} .layers{--lp:.05em;--lg:.022em}
+.handle{text-transform:none;letter-spacing:.04em}
 .slot{width:100%;border:4px dashed rgba(195,225,75,.45);border-radius:40px;display:grid;place-items:center;font-size:22px;color:rgba(195,225,75,.75)}
 .light .slot{border-color:rgba(15,46,40,.28);color:rgba(15,46,40,.55)}
 .hint{font-size:20px;opacity:.6;margin-top:24px}`;
@@ -190,8 +206,8 @@ S['stories/quiz'] = story('light', `<span class="tag mono">Você sabia?</span>
   <div class="slot mono" style="height:460px;margin-top:auto">Sticker de quiz aqui</div>`);
 S['stories/diario'] = story('light', `<span class="tag mono">Diário do protótipo</span>
   <h1 class="display" style="font-size:92px">Dia <span style="display:inline-block;width:220px;border-bottom:6px solid currentColor"></span></h1>
-  <div style="width:100%;margin-top:auto;text-align:left;display:grid;gap:34px">
-    ${['Hoje', 'Aprendemos', 'Próximo passo'].map((l) => `<div><span class="tag mono">${l}</span><div style="height:150px;border-bottom:3px solid rgba(15,46,40,.25)"></div></div>`).join('')}
+  <div style="width:100%;flex:1;margin-top:90px;text-align:left;display:grid;grid-template-rows:repeat(3,1fr);gap:44px">
+    ${['Hoje', 'Aprendemos', 'Próximo passo'].map((l) => `<div style="display:flex;flex-direction:column"><span class="tag mono">${l}</span><div style="flex:1;border-bottom:3px solid rgba(15,46,40,.25)"></div></div>`).join('')}
   </div>`);
 // transparent overlay for behind-the-scenes photos (add it as a photo sticker, or in any editor)
 S['stories/moldura-bastidores'] = page(1080, 1920, `
@@ -200,22 +216,22 @@ S['stories/moldura-bastidores'] = page(1080, 1920, `
   .t{top:0;height:330px;padding-top:120px;background:linear-gradient(rgba(15,46,40,.92),rgba(15,46,40,0))}
   .b{bottom:0;height:380px;padding-bottom:150px;align-items:flex-end;background:linear-gradient(rgba(15,46,40,0),rgba(15,46,40,.92))}
   .t svg{height:54px;width:auto} .mono{font-size:22px;color:var(--papel)} .t .mono{color:var(--broto)}`,
-  `<div class="frame"><div class="t"><span>${lockH(true)}</span><span class="mono">Bastidores</span></div><div class="b"><span class="mono">${pt.hero.status}</span><span class="mono">${HANDLE}</span></div></div>`);
+  `<div class="frame"><div class="t"><span>${lockH(true)}</span><span class="mono">Bastidores</span></div><div class="b"><span class="mono">${pt.hero.status}</span><span class="mono handle">${HANDLE}</span></div></div>`);
 
 // reel covers: the profile grid shows the middle 1080×1440, so everything sits inside it
-const REEL_CSS = `.frame{padding:300px 88px 300px} .tag{font-size:24px;color:var(--broto)} h1{font-size:118px;margin-top:30px} h1 .layers{--lp:11px;--lg:4px}
+const REEL_CSS = `.frame{padding:300px 88px 300px} .tag{font-size:24px;color:var(--broto)} h1{font-size:118px;margin-top:30px} .layers{--lp:.05em;--lg:.022em} .handle{text-transform:none;letter-spacing:.04em}
 .art{width:520px;margin:0 auto 50px} .foot{margin-top:auto;font-size:22px;opacity:.7;display:flex;justify-content:space-between}`;
 S['reels/capa-diario'] = page(1080, 1920, REEL_CSS, `<div class="frame dark grain"><div class="art">${icon('oficina', true)}</div>
   <span class="tag mono">Diário do protótipo · Ep. 01</span><h1 class="display">Começando <span class="layers">do zero.</span></h1>
-  <div class="foot mono"><span>Rebrotar</span><span>${HANDLE}</span></div></div>`);
+  <div class="foot mono"><span>Rebrotar</span><span class="handle">${HANDLE}</span></div></div>`);
 S['reels/capa-ciclo'] = page(1080, 1920, REEL_CSS.replace('color:var(--broto)', 'color:#9A3412'), `<div class="frame light grain"><div class="art">${icon('ciclo', false)}</div>
   <span class="tag mono">Em 30 segundos</span><h1 class="display">Como funciona <span class="layers">o ciclo.</span></h1>
-  <div class="foot mono"><span>Rebrotar</span><span>${HANDLE}</span></div></div>`);
+  <div class="foot mono"><span>Rebrotar</span><span class="handle">${HANDLE}</span></div></div>`);
 
 // ---------------- render ----------------
 const only = process.argv[2] ?? '';
 // JPEG (q92): Instagram re-encodes uploads as JPEG anyway, and PNG bloats on the grain texture
-await render({ ...F, ...S }, { out: OUT, src: path.join(OUT, 'src'), only, transparent: ['stories/moldura-bastidores'], jpeg: true });
+await render({ ...F, ...S }, { out: OUT, src: path.join(OUT, 'src'), only, transparent: ['stories/moldura-bastidores'], scale: 2 });
 
 // profile assets: avatar + highlight covers come from the brand kit
 fs.mkdirSync(path.join(OUT, 'perfil'), { recursive: true });
@@ -228,7 +244,7 @@ fs.copyFileSync(path.join(ROOT, 'brand/motion/rebrotar-intro-1080x1920.mp4'), pa
 
 // profile preview: how the grid reads once all 9 posts are up (newest first)
 if (!only || 'preview'.includes(only)) {
-  const covers = Object.keys(F).filter((n) => n.endsWith('/01')).reverse().map((n) => pathToFileURL(path.join(OUT, `${n}.jpg`)).href);
+  const covers = Object.keys(F).filter((n) => n.endsWith('/01')).reverse().map((n) => pathToFileURL(path.join(OUT, `${n}.png`)).href);
   const hl = Object.entries(HL).map(([k, n]) => [pathToFileURL(path.join(OUT, `destaques/${n}.png`)).href, { ciclo: 'Ciclo', torre: 'Protótipo', oficina: 'Oficina', agua: 'Cultivo', comunidade: 'Comunidade', aberto: 'Código aberto' }[k]]);
   const bio = fs.readFileSync(path.join(OUT, 'perfil/bio.txt'), 'utf8').trim();
   await render({ 'previa-do-perfil': page(1080, 2420, `
@@ -239,7 +255,7 @@ if (!only || 'preview'.includes(only)) {
     .hl{display:flex;gap:30px;margin-top:44px} .hl div{text-align:center;font-size:24px;width:150px} .hl i{display:block;width:140px;height:140px;border-radius:50%;margin:0 auto 12px;border:3px solid #ddd;background-size:cover;background-position:center}
     .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:50px} .grid i{aspect-ratio:3/4;background-size:cover;background-position:center}`,
     `<div class="wrap"><div class="hd"><div class="av"></div><div><div class="h">${HANDLE.slice(1)}</div><div class="st"><span><b>9</b> posts</span><span><b>—</b> seguidores</span></div></div></div>
-     <div class="nm">Rebrotar</div><div class="bio">${esc(bio)}</div><div class="lnk">rebrotar-mauve.vercel.app</div>
+     <div class="nm">Rebrotar · Hidroponia e 3D</div><div class="bio">${esc(bio)}</div><div class="lnk">rebrotar-mauve.vercel.app</div>
      <div class="hl">${hl.map(([u, l]) => `<div><i style="background-image:url('${u}')"></i>${l}</div>`).join('')}</div></div>
-     <div class="grid">${covers.map((u) => `<i style="background-image:url('${u}')"></i>`).join('')}</div>`) }, { out: OUT, src: path.join(OUT, 'src') });
+     <div class="grid">${covers.map((u) => `<i style="background-image:url('${u}')"></i>`).join('')}</div>`) }, { out: OUT, src: path.join(OUT, 'src'), scale: 2 });
 }

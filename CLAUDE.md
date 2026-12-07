@@ -51,5 +51,4 @@ Rebrotar has no tower model of its own yet. It will design its own open tower la
 
 - Project email (Zoho Mail recommended) → `SITE.contact.email`.
 - Domain (rebrotar.eco.br recommended) → connect on Vercel, set `SITE_URL`.
-- Instagram handle → `SITE.social.instagram`.
 - A real test submission of each form (Web3Forms delivers to the inbox the key was created with).

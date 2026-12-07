@@ -26,9 +26,8 @@ export const SITE = {
   },
 
   social: {
-    // TODO: register handles
-    instagram: '', // e.g. 'https://instagram.com/rebrotar' once registered
-    handle: '@rebrotar',
+    instagram: 'https://www.instagram.com/rebrotar.eco/',
+    handle: '@rebrotar.eco',
   },
 
 

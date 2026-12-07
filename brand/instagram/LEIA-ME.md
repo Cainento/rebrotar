@@ -9,7 +9,7 @@ Veja `previa-do-perfil.png` para ter a ideia de como o perfil fica com tudo publ
 | Pasta | Conteúdo |
 |---|---|
 | `perfil/` | `foto-de-perfil.png` (1080 × 1080, já funciona no recorte redondo) e `bio.txt` |
-| `feed/` | 9 posts em 3:4 (1080 × 1440), numerados na ordem de publicação. Cada pasta é um post; carrosséis têm várias imagens (`01.jpg`, `02.jpg`…) |
+| `feed/` | 9 posts em 3:4 (1080 × 1440), numerados na ordem de publicação. Cada pasta é um post; carrosséis têm várias imagens (`01.png`, `02.png`…). PNG em alta qualidade, renderizado em 2× e reduzido para o tamanho exato do Instagram |
 | `stories/` | Modelos 1080 × 1920: convite com link, caixinha de perguntas, quiz, diário do protótipo e uma moldura transparente para fotos de bastidores |
 | `reels/` | Duas capas de reel e o vídeo de abertura com o logo animado |
 | `destaques/` | 6 capas de destaque: Ciclo, Protótipo, Oficina, Cultivo, Comunidade, Código aberto |
@@ -20,20 +20,20 @@ Todo o texto das peças vem do site, então o Instagram nunca diz algo que o sit
 
 ## 1. Montar o perfil
 
-1. **Nome de usuário:** `@rebrotar`. Se estiver ocupado: `@rebrotar.go`, `@projetorebrotar` ou `@rebrotar.goianesia`. Usando outro, troque `HANDLE` em `brand/scripts/build-instagram.mjs` e rode `npm run brand:instagram` para atualizar todas as peças.
+1. **Nome de usuário:** `@rebrotar.eco` (já em todas as peças e no rodapé do site). Se um dia mudar, troque `HANDLE` em `brand/scripts/build-instagram.mjs` e `SITE.social` em `src/config.ts`, e rode `npm run brand:instagram`.
 2. **Conta profissional** (Configurações → Tipo de conta). Categoria: **Organização comunitária**.
 3. **Nome** (aparece na busca): `Rebrotar · Hidroponia e 3D`
 4. **Foto:** `perfil/foto-de-perfil.png`
-5. **Bio:** copie `perfil/bio.txt` (144 de 150 caracteres):
+5. **Bio:** copie `perfil/bio.txt`:
    ```
    Plástico que vira torre. Torre que vira comida. 🌱
    Reciclagem · Impressão 3D · Hidroponia
-   Protótipo em desenvolvimento · Goianésia–GO
+   Goianésia–GO
    👇 Participe
    ```
 6. **Link:** `https://rebrotar-mauve.vercel.app`, com o título "Participe". Troque pelo domínio quando ele existir.
 7. **Botões de contato:** só o WhatsApp do projeto (o mesmo do site). E-mail quando a caixa do projeto existir. Nunca números pessoais.
-8. **Depois de abrir:** coloque o perfil em `src/config.ts` (`social.instagram`) para o link aparecer no site.
+8. O link do perfil já está no rodapé do site e nos dados estruturados (`src/config.ts`).
 
 ## 2. Lançamento
 

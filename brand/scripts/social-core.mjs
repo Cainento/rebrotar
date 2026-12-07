@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer-core';
+import sharp from 'sharp';
 import { ROOT, C, symbolMarkup, horizontalBody, stackedBody } from './logo-core.mjs';
 
 // ---------------- shared styles ----------------
@@ -43,7 +44,8 @@ export const page = (w, h, css, body) => ({ w, h, html: `<!doctype html><html la
 
 
 // Render templates { name: { w, h, html } } to PNG; HTML sources are kept next to them for live tweaking.
-export async function render(T, { out, src, only = '', transparent = [], jpeg = false }) {
+// scale > 1 supersamples: renders at scale× and downsizes (Lanczos) to the exact size, for cleaner edges on thin layers.
+export async function render(T, { out, src, only = '', transparent = [], scale = 1 }) {
   fs.mkdirSync(src, { recursive: true });
   const browser = await puppeteer.launch({
     executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -54,13 +56,14 @@ export async function render(T, { out, src, only = '', transparent = [], jpeg = 
     if (only && !name.includes(only)) continue;
     const file = path.join(src, `${name.replace(/\//g, '__')}.html`);
     fs.writeFileSync(file, t.html);
-    const asJpeg = jpeg && !transparent.includes(name);
-    const target = path.join(out, `${name}.${asJpeg ? 'jpg' : 'png'}`);
+    const target = path.join(out, `${name}.png`);
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    await pg.setViewport({ width: t.w, height: t.h, deviceScaleFactor: 1 });
+    await pg.setViewport({ width: t.w, height: t.h, deviceScaleFactor: scale });
     await pg.goto(pathToFileURL(file).href, { waitUntil: 'load' });
     await pg.evaluate(() => document.fonts.ready);
-    await pg.screenshot(asJpeg ? { path: target, type: 'jpeg', quality: 92 } : { path: target, omitBackground: transparent.includes(name) });
+    const shot = await pg.screenshot({ omitBackground: transparent.includes(name) });
+    await (scale === 1 ? sharp(shot) : sharp(shot).resize(t.w, t.h, { kernel: 'lanczos3' }))
+      .png({ compressionLevel: 9, adaptiveFiltering: true, palette: false }).toFile(target);
     console.log('✓', name, `${t.w}×${t.h}`);
   }
   await browser.close();

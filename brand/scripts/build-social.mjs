@@ -9,7 +9,7 @@ import { ICONS } from './icons.mjs';
 
 // ---------------- editable copy ----------------
 const COPY = {
-  handle: '@rebrotar', // placeholder until the handle is registered
+  handle: '@rebrotar.eco',
   manifesto: { a: 'O futuro não precisa ser comprado.', b: 'Ele pode ser construído.', tag: 'Manifesto' },
   ciclo: ['Reciclar para criar.', 'Criar para cultivar.', 'Cultivar para compartilhar.'],
   diario: {
@@ -119,4 +119,4 @@ T['cover-facebook'] = banner(1640, 624, 150, 900);
 T['banner-linkedin'] = banner(1584, 396, 96, 620);
 
 // ---------------- render ----------------
-await render(T, { out: path.join(ROOT, 'brand', 'social'), src: path.join(ROOT, 'brand', 'social', 'src'), only: process.argv[2] });
+await render(T, { out: path.join(ROOT, 'brand', 'social'), src: path.join(ROOT, 'brand', 'social', 'src'), only: process.argv[2], scale: 2 });

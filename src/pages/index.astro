@@ -26,6 +26,7 @@ const ld = {
   logo: `${SITE.url}/icon-512.png`,
   ...(SITE.contact.email ? { email: SITE.contact.email } : {}),
   telephone: `+${SITE.contact.whatsapp}`,
+  ...(SITE.social.instagram ? { sameAs: [SITE.social.instagram] } : {}),
   address: { '@type': 'PostalAddress', streetAddress: SITE.address.street, addressLocality: SITE.address.city, addressRegion: SITE.address.state, addressCountry: 'BR' },
 };
 ---

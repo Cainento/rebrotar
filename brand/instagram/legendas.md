@@ -206,4 +206,4 @@ Hashtags: no fim da legenda, de 5 a 8 por post. Base fixa: `#Rebrotar #Goianési
 >
 > #Rebrotar #Goianésia #Impressão3D #Hidroponia #DesignDeMarca
 
-Use `reels/capa-ciclo.jpg` ou um quadro do vídeo como capa. O vídeo não tem fala: não precisa de legenda.
+Use `reels/capa-ciclo.png` ou um quadro do vídeo como capa. O vídeo não tem fala: não precisa de legenda.
