@@ -12,6 +12,7 @@ Veja `previa-do-perfil.png` para ter a ideia de como o perfil fica com tudo publ
 | `feed/` | 9 posts em 3:4 (1080 × 1440), numerados na ordem de publicação. Cada pasta é um post; carrosséis têm várias imagens (`01.png`, `02.png`…). PNG em alta qualidade, renderizado em 2× e reduzido para o tamanho exato do Instagram |
 | `stories/` | Modelos 1080 × 1920: convite com link, caixinha de perguntas, quiz, diário do protótipo e uma moldura transparente para fotos de bastidores |
 | `reels/` | Duas capas de reel e o vídeo de abertura com o logo animado |
+| `fixados/` | Painel de 3 posts para fixar no topo do perfil: `1-esquerda.png`, `2-meio.png`, `3-direita.png` (e `painel.png`, a imagem inteira) |
 | `destaques/` | 6 capas de destaque: Ciclo, Protótipo, Oficina, Cultivo, Comunidade, Código aberto |
 | `legendas.md` | Legenda, texto alternativo de cada imagem e hashtags de cada post |
 | `src/` | O HTML de cada peça (abra no navegador para ver ou ajustar) |
@@ -54,14 +55,24 @@ A ordem foi pensada para o grid: claro e escuro se alternam em xadrez quando os 
 
 **Depois do lançamento** (ritmo sustentável): 2 posts por semana, 1 reel por semana (o **Diário do protótipo**, com vídeo real da oficina) e stories sempre que houver bastidores.
 
-## 3. Stories e destaques
+## 3. Painel fixado (topo do perfil)
+
+Os 3 posts de `fixados/` formam uma imagem só quando ficam lado a lado no topo do perfil. Publique como **3 posts separados de uma imagem** (não como carrossel).
+
+1. Publique `3-direita.png`, depois `2-meio.png`, depois `1-esquerda.png` (legendas em `legendas.md`).
+2. Fixe na mesma ordem: abra o post → **⋯** → **Fixar no perfil**. Primeiro o da direita, por último o da esquerda.
+3. Confira o perfil. O Instagram mostra o último post fixado à esquerda. Se o painel aparecer invertido, desafixe os três e fixe de novo na ordem contrária.
+
+O Instagram permite no máximo 3 posts fixados, então o painel ocupa todos. O ícone de alfinete aparece no canto superior direito de cada post, por isso esse canto ficou vazio de propósito.
+
+## 4. Stories e destaques
 
 - **Usar um modelo:** salve a imagem no celular, abra como story e coloque o sticker (link, pergunta, quiz) sobre a área tracejada. A área tracejada some quando o sticker fica em cima.
 - **Moldura de bastidores** (`moldura-bastidores.png`, fundo transparente): abra uma foto real como story e adicione a moldura como figurinha de foto, ou monte no Canva/CapCut.
 - **Diário:** escreva sobre as linhas com a ferramenta de texto.
 - **Destaques:** crie cada um só quando houver stories reais para ele (destaque vazio parece abandonado). Ao criar, escolha a capa em `destaques/`. Sugestão de início: **Ciclo** (os slides do post 03 como stories) e **Protótipo**.
 
-## 4. Regras da marca no Instagram
+## 5. Regras da marca no Instagram
 
 - **Nada inventado.** Sem números de impacto, depoimentos ou fotos de "comunidade" que não sejam reais. Métricas só a partir do piloto.
 - **Fotos de pessoas só com autorização** (LGPD). Crianças e adolescentes: só com autorização de quem é responsável, e de preferência sem o rosto. Pergunte antes de marcar alguém.
@@ -70,7 +81,7 @@ A ordem foi pensada para o grid: claro e escuro se alternam em xadrez quando os 
 - **Acessível:** texto alternativo em toda imagem (`legendas.md`), legenda em todo vídeo com fala, emojis com moderação e no fim das frases.
 - **Visual:** use os modelos. Para algo novo, siga as cores do manual da marca (`/marca` no site): verde-floresta como base e uma cor vibrante por peça.
 
-## 5. Criar peças novas
+## 6. Criar peças novas
 
 As peças são geradas por `brand/scripts/build-instagram.mjs`. Para mudar um texto, edite o site (`src/i18n/pt.ts`) ou o script e rode:
 

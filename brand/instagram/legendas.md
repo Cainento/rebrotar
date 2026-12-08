@@ -207,3 +207,39 @@ Hashtags: no fim da legenda, de 5 a 8 por post. Base fixa: `#Rebrotar #Goianési
 > #Rebrotar #Goianésia #Impressão3D #Hidroponia #DesignDeMarca
 
 Use `reels/capa-ciclo.png` ou um quadro do vídeo como capa. O vídeo não tem fala: não precisa de legenda.
+
+---
+
+## Painel fixado (3 posts, `fixados/`)
+
+A legenda completa vai no post da esquerda, que é o primeiro que as pessoas abrem. Os outros dois têm legendas curtas que apontam para ele.
+
+**1 · Esquerda (`1-esquerda.png`)**
+
+> Prazer, Rebrotar. 🌱
+>
+> Somos um projeto social de Goianésia–GO que transforma plástico descartado em sistemas de cultivo hidropônico impressos em 3D, para famílias e hortas comunitárias.
+>
+> Plástico que vira torre. Torre que vira comida. E conhecimento que vira rede.
+>
+> Quer participar? Link na bio.
+>
+> #Rebrotar #Goianésia #Goiás #Reciclagem #Impressão3D #Hidroponia #Solarpunk
+
+Texto alternativo: Ilustração do broto do Rebrotar, impresso em camadas, nascendo de um morro feito de linhas laranja. Logo do Rebrotar no alto.
+
+**2 · Meio (`2-meio.png`)**
+
+> Plástico que vira torre. Do lixo à colheita, camada por camada. ♻️
+>
+> #Rebrotar #Reciclagem #Impressão3D
+
+Texto alternativo: Texto "Plástico que vira torre. Do lixo à colheita, camada por camada." sobre fundo verde-escuro, com linhas impressas que passam do laranja ao amarelo na base.
+
+**3 · Direita (`3-direita.png`)**
+
+> Torre que vira comida. E conhecimento que vira rede. 🌿
+>
+> #Rebrotar #Hidroponia #AgriculturaUrbana
+
+Texto alternativo: Texto "Torre que vira comida. E conhecimento que vira rede." em letras feitas de camadas, sobre fundo verde-escuro, com um morro de linhas verdes na base.

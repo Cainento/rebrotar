@@ -228,10 +228,54 @@ S['reels/capa-ciclo'] = page(1080, 1920, REEL_CSS.replace('color:var(--broto)', 
   <span class="tag mono">Em 30 segundos</span><h1 class="display">Como funciona <span class="layers">o ciclo.</span></h1>
   <div class="foot mono"><span>Rebrotar</span><span class="handle">${HANDLE}</span></div></div>`);
 
+// ---------------- pinned triptych ----------------
+// One 3240×1440 canvas cut into three 3:4 posts. Pinned side by side at the top of the profile they read as one image.
+// Text keeps the feed margins inside each third (never crosses a seam); only the printed terrain runs across all three.
+// Nothing in the top-right corners: Instagram draws its pin icon there.
+const PW = W * 3;
+const terrain = (() => {
+  // ground line (y inside a 3240×560 box): a hill under the sprout, a dip in the middle, a rise on the right
+  const d = 'M0 330 C 260 330, 330 200, 540 200 C 760 200, 840 300, 1100 330 C 1420 368, 1760 380, 2080 352 C 2380 326, 2560 250, 2760 250 C 2960 250, 3080 300, 3240 312 L 3240 560 L 0 560 Z';
+  return `<svg class="terrain" viewBox="0 0 ${PW} 560" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="tg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${C.solar}"/><stop offset=".45" stop-color="${C.sol}"/><stop offset="1" stop-color="${C.broto}"/></linearGradient>
+      <pattern id="tl" width="8" height="10" patternUnits="userSpaceOnUse"><rect width="8" height="6.5" fill="#fff"/></pattern>
+      <mask id="tm"><rect width="${PW}" height="560" fill="url(#tl)"/></mask>
+    </defs>
+    <path d="${d}" fill="${C.floresta}"/>
+    <path d="${d}" fill="url(#tg)" mask="url(#tm)"/></svg>`;
+})();
+const PIN = { 'fixados/painel': page(PW, H, `
+  .pane{position:absolute;top:0;width:${W}px;height:${H}px;padding:100px 88px 0}
+  .p1{left:0} .p2{left:${W}px} .p3{left:${W * 2}px}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:22px;color:var(--broto)}
+  .top svg{height:54px;width:auto}
+  .terrain{position:absolute;left:0;bottom:0;width:${PW}px;height:560px;z-index:2}
+  .sprout{position:absolute;left:${540 - 330}px;top:${H - 560 + 200 - 640 + 95}px;width:660px;z-index:1}
+  h1{font-size:132px;margin-top:290px} .layers{--lp:.05em;--lg:.022em;display:block}
+  .sub{font-size:34px;line-height:1.35;margin-top:40px;opacity:.85;max-width:820px}
+  .handle{text-transform:none;letter-spacing:.04em}`,
+  `<div class="frame dark grain" style="width:${PW}px;height:${H}px">
+    <div class="pane p1"><div class="top"><span>${lockH(true)}</span></div></div>
+    <div class="sprout">${sym('ramp-dark')}</div>
+    <div class="pane p2"><div class="top mono"><span>Projeto social · Goianésia–GO</span></div>
+      <h1 class="display">Plástico que vira torre.</h1>
+      <p class="sub">Do lixo à colheita, camada por camada.</p></div>
+    <div class="pane p3"><div class="top mono"><span>Reciclagem · 3D · Hidroponia</span></div>
+      <h1 class="display"><span class="layers">Torre que vira comida.</span></h1>
+      <p class="sub">E conhecimento que vira rede.</p></div>
+    ${terrain}</div>`) };
+
 // ---------------- render ----------------
 const only = process.argv[2] ?? '';
 // JPEG (q92): Instagram re-encodes uploads as JPEG anyway, and PNG bloats on the grain texture
-await render({ ...F, ...S }, { out: OUT, src: path.join(OUT, 'src'), only, transparent: ['stories/moldura-bastidores'], scale: 2 });
+await render({ ...F, ...S, ...PIN }, { out: OUT, src: path.join(OUT, 'src'), only, transparent: ['stories/moldura-bastidores'], scale: 2 });
+// cut the triptych into the three posts (left → right)
+const PINNED = ['fixados/1-esquerda', 'fixados/2-meio', 'fixados/3-direita'];
+if (!only || 'fixados/painel'.includes(only)) {
+  for (const [i, n] of PINNED.entries()) await sharp(path.join(OUT, 'fixados/painel.png')).extract({ left: i * W, top: 0, width: W, height: H }).png({ compressionLevel: 9 }).toFile(path.join(OUT, `${n}.png`));
+  console.log('✓ fixados: 3 posts');
+}
 
 // profile assets: avatar + highlight covers come from the brand kit
 fs.mkdirSync(path.join(OUT, 'perfil'), { recursive: true });
@@ -244,18 +288,18 @@ fs.copyFileSync(path.join(ROOT, 'brand/motion/rebrotar-intro-1080x1920.mp4'), pa
 
 // profile preview: how the grid reads once all 9 posts are up (newest first)
 if (!only || 'preview'.includes(only)) {
-  const covers = Object.keys(F).filter((n) => n.endsWith('/01')).reverse().map((n) => pathToFileURL(path.join(OUT, `${n}.png`)).href);
+  const covers = [...PINNED, ...Object.keys(F).filter((n) => n.endsWith('/01')).reverse()].map((n) => pathToFileURL(path.join(OUT, `${n}.png`)).href);
   const hl = Object.entries(HL).map(([k, n]) => [pathToFileURL(path.join(OUT, `destaques/${n}.png`)).href, { ciclo: 'Ciclo', torre: 'Protótipo', oficina: 'Oficina', agua: 'Cultivo', comunidade: 'Comunidade', aberto: 'Código aberto' }[k]]);
   const bio = fs.readFileSync(path.join(OUT, 'perfil/bio.txt'), 'utf8').trim();
-  await render({ 'previa-do-perfil': page(1080, 2420, `
+  await render({ 'previa-do-perfil': page(1080, 2900, `
     body{background:#fff;color:#111;font-family:Inter} .wrap{padding:60px 40px}
     .hd{display:flex;align-items:center;gap:60px} .av{width:230px;height:230px;border-radius:50%;background:url('${pathToFileURL(path.join(OUT, 'perfil/foto-de-perfil.png')).href}') center/cover}
     .h{font-size:44px;font-weight:600} .st{display:flex;gap:46px;margin-top:20px;font-size:30px;color:#333}
     .nm{font-size:32px;font-weight:600;margin-top:36px} .bio{font-size:31px;line-height:1.4;white-space:pre-line;margin-top:6px} .lnk{font-size:31px;color:#00376b;margin-top:6px}
     .hl{display:flex;gap:30px;margin-top:44px} .hl div{text-align:center;font-size:24px;width:150px} .hl i{display:block;width:140px;height:140px;border-radius:50%;margin:0 auto 12px;border:3px solid #ddd;background-size:cover;background-position:center}
-    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:50px} .grid i{aspect-ratio:3/4;background-size:cover;background-position:center}`,
-    `<div class="wrap"><div class="hd"><div class="av"></div><div><div class="h">${HANDLE.slice(1)}</div><div class="st"><span><b>9</b> posts</span><span><b>—</b> seguidores</span></div></div></div>
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:50px} .grid i{aspect-ratio:3/4;background-size:cover;background-position:center;position:relative} .pin{position:absolute;top:12px;right:14px;font-size:26px;font-style:normal;filter:grayscale(1) brightness(3)}`,
+    `<div class="wrap"><div class="hd"><div class="av"></div><div><div class="h">${HANDLE.slice(1)}</div><div class="st"><span><b>${covers.length}</b> posts</span><span><b>—</b> seguidores</span></div></div></div>
      <div class="nm">Rebrotar · Hidroponia e 3D</div><div class="bio">${esc(bio)}</div><div class="lnk">rebrotar-mauve.vercel.app</div>
      <div class="hl">${hl.map(([u, l]) => `<div><i style="background-image:url('${u}')"></i>${l}</div>`).join('')}</div></div>
-     <div class="grid">${covers.map((u) => `<i style="background-image:url('${u}')"></i>`).join('')}</div>`) }, { out: OUT, src: path.join(OUT, 'src'), scale: 2 });
+     <div class="grid">${covers.map((u, i) => `<i style="background-image:url('${u}')">${i < 3 ? '<b class="pin">📌</b>' : ''}</i>`).join('')}</div>`) }, { out: OUT, src: path.join(OUT, 'src'), scale: 2 });
 }
