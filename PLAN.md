@@ -114,7 +114,7 @@ A progress ring (the logo's arc) fills as you scroll. Each stage carries a short
 Two columns. **Catadores como parceiros** (transparency commitments) | **Segurança primeiro** (the material rules). Tone: confident and calm, not legalistic.
 
 ### 6 · Conhecimento aberto
-Blueprint-styled section with file "cards": STL · STEP · BOM · Guia de montagem · Diário de testes, each with a version tag and a "em breve" or download state. GitHub link (placeholder) and license badges (CERN-OHL-S for hardware, CC BY-SA for docs, *to be confirmed*). Copy: *"Se funciona, o conhecimento não fica trancado."*
+Blueprint-styled section with file "cards": STL · STEP · BOM · Guia de montagem · Diário de testes, each with a version tag and a "em breve" or download state. GitHub link (placeholder) and license badges (CERN-OHL-S v2 for hardware, CC BY-SA 4.0 for docs; confirmed 2026-12-08). Copy: *"Se funciona, o conhecimento não fica trancado."*
 
 ### 7 · Onde estamos (honest roadmap)
 A horizontal timeline: **Ideia ✓ → Protótipo (agora) → Piloto com famílias → Rede de núcleos**. The PDF's metrics block becomes an "O que vamos medir" panel: counters show `—` with "começa no piloto" until real data exists. No vanity numbers.
@@ -200,5 +200,5 @@ rebrotar/
 - [ ] Project **email** inbox (for forms and the footer)
 - [ ] Confirm the neighborhood spelling: **"Nova Fiica II"**?
 - [ ] Prototype specs: plants per unit, water volume, print time, materials, approximate cost
-- [ ] Open-source license preference (or I'll propose CERN-OHL-S + CC BY-SA)
+- [x] Open-source licenses: CERN-OHL-S v2 (hardware), CC BY-SA 4.0 (documentation), MIT (site code). Confirmed 2026-12-08
 - [ ] Any partners or catador groups already involved (name/logo permission)

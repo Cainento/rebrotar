@@ -41,6 +41,8 @@ Rebrotar is a social project in Goianésia–GO that turns recycled plastic into
 - **Color:** forest (`--floresta`) is the anchor, plus one vibrant color per view. Use at most one `--solar` CTA per view. Use `--agua` only for hydroponics and water flow.
 - **Motion vocabulary:** things *print* (line by line, bottom-up), *grow* (spring from the stem) or *flow* (water along paths). Don't add generic fade-ups. Motion must be smooth (no stepped easing) and scroll-linked animations must start only once their section is fully in view. Every animation needs a `prefers-reduced-motion` static fallback, and 3D falls back to a still render.
 - **Budgets:** Lighthouse ≥ 95 (mobile), LCP < 2.0 s, first-view JS < 120 KB gzip. Lazy-load the 3D chunk near the viewport. The site must meet WCAG 2.2 AA.
+- **No internal notes on public pages:** never put "a confirmar", TODOs or pending decisions in user-facing copy (site, Instagram). Pending items live in `PLAN.md`, this file or the conversation. If something isn't decided, leave it out or state it as a plan.
+- **Licenses (confirmed):** tower hardware CERN-OHL-S v2, documentation CC BY-SA 4.0, site code MIT (`LICENSE`). The brand and the founders' photos are not openly licensed.
 - **No tracking cookies (LGPD).** Maps use MapLibre with OSM tiles (no Google key). Forms use Web3Forms with a honeypot and a consent checkbox.
 
 ## Prototype model

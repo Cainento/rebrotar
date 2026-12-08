@@ -128,7 +128,7 @@ export const pt = {
       title: 'Uma rede, não uma franquia.',
       text: 'No futuro, qualquer território pode criar seu núcleo inspirado no Rebrotar. A marca é um conjunto de princípios e recursos compartilhados, não uma estrutura que controla iniciativas.',
     },
-    license: 'Licenças previstas: CERN-OHL-S (hardware) e CC BY-SA (documentação). A confirmar.',
+    license: 'Licenças: CERN-OHL-S v2 para o hardware e CC BY-SA 4.0 para a documentação. O código do site é MIT.',
   },
 
   roadmap: {

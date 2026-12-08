@@ -129,10 +129,11 @@ Sugestões, correções e ideias são bem-vindas. Abra uma *issue* ou um *pull r
 - **Código** (site e scripts): [MIT](LICENSE).
 - **Marca** (nome, símbolo, logotipo e kit em `brand/`): pode ser usada para divulgar o Rebrotar, seguindo o [manual da marca](https://rebrotar-mauve.vercel.app/marca). Outros usos, inclusive em produtos ou para representar outro projeto, precisam de autorização.
 - **Fotos das pessoas fundadoras** (`public/fundadores/`): todos os direitos reservados.
-- **Projeto da torre:** quando for publicado, virá com licença aberta de hardware.
+- **Projeto da torre** (arquivos das peças, STL e STEP): [CERN-OHL-S v2](https://ohwr.org/cern_ohl_s_v2.txt), quando for publicado.
+- **Documentação** (guia de montagem, lista de materiais, diário de testes): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br).
 
 ---
 
 ## English
 
-**Rebrotar** turns discarded plastic into 3D-printed hydroponic towers for families and community gardens in Goianésia, Brazil. Collection, preparation, fabrication, growing and shared learning all run as one cycle. This repo holds the website (Astro, GSAP, Three.js, MapLibre) and the brand system that generates the logo, social kit and motion assets. Run it with `npm install && npm run dev` (Node 22+). The code is MIT-licensed. The brand and the photos are not. The tower design is in progress and will be published under an open hardware license.
+**Rebrotar** turns discarded plastic into 3D-printed hydroponic towers for families and community gardens in Goianésia, Brazil. Collection, preparation, fabrication, growing and shared learning all run as one cycle. This repo holds the website (Astro, GSAP, Three.js, MapLibre) and the brand system that generates the logo, social kit and motion assets. Run it with `npm install && npm run dev` (Node 22+). The code is MIT-licensed. The brand and the photos are not. The tower design is in progress and will be published under CERN-OHL-S v2, with its documentation under CC BY-SA 4.0.
