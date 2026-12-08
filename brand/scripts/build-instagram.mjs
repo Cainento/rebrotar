@@ -266,7 +266,7 @@ const sCta = (title, lead, slot) => ({ html: `<h2 class="display">${title}</h2><
 
 // 1 · Ciclo
 hl('1-ciclo', 'ciclo', 'Ciclo', [
-  sTitle(pt.ciclo.eyebrow, T2('Do lixo à colheita,', 'e de volta para a comunidade.'), '', { art: icon('ciclo', true) , sm: true }),
+  sTitle(pt.ciclo.eyebrow, T2('Do lixo à colheita,', 'e de volta para a comunidade.'), '', { art: icon('ciclo', true), sm: true }),
   ...pt.ciclo.steps.map((st) => sTitle(`Etapa ${st.n}`, st.title, st.text, { art: scene(st.k, true), size: 'h2' })),
   sTitle('O ciclo se replica ↻', T2('Não é', 'uma máquina.'), pt.ciclo.lead),
 ]);
@@ -274,7 +274,7 @@ hl('1-ciclo', 'ciclo', 'Ciclo', [
 {
   const p = pt.prototipo;
   hl('2-prototipo', 'torre', 'Protótipo', [
-    sTitle(p.eyebrow, T2('Começar simples.', 'Aprender rápido.'), p.lead, { art: icon('torre', true) , sm: true }),
+    sTitle(p.eyebrow, T2('Começar simples.', 'Aprender rápido.'), p.lead, { art: icon('torre', true), sm: true }),
     sTitle(p.honesty.label, T2('A Torre Rebrotar', 'está em desenho.'), p.honesty.text, { size: 'h2' }),
     sRows('', p.blueprint.title, p.blueprint.parts.map((x) => ({ k: x.label, chip: x.kind === 'rec' ? ['rec', 'Reciclado'] : ['cert', 'Certificado'] })), p.blueprint.note),
     sRows('', p.measure.title, p.measure.items.map((x) => ({ k: x.k, v: x.v })), `Números reais: ${p.measure.empty}`),
@@ -283,28 +283,28 @@ hl('1-ciclo', 'ciclo', 'Ciclo', [
 }
 // 3 · Oficina
 {
-  const fab = pt.ciclo.steps.find((x) => x.k === 'fabricacao'), prep = pt.ciclo.steps.find((x) => x.k === 'preparo');
+  // no cycle steps here: they live in the Ciclo highlight
   hl('3-oficina', 'oficina', 'Oficina', [
-    sTitle(pt.visite.eyebrow, T2('A oficina fica', 'em Goianésia.'), pt.visite.text, { art: icon('oficina', true) , sm: true }),
-    sTitle(`Etapa ${prep.n}`, prep.title, prep.text, { art: scene('preparo', true), size: 'h2' }),
-    sTitle(`Etapa ${fab.n}`, T2('Camada', 'por camada.'), fab.text, { art: scene('fabricacao', true), size: 'h2' }),
+    sTitle(pt.visite.eyebrow, T2('A oficina fica', 'em Goianésia.'), pt.visite.text, { art: icon('oficina', true), sm: true }),
+    sTitle('Fabricação digital', T2('Tecnologia', 'não é privilégio.'), pt.problema.items[0].v, { size: 'h2' }),
+    sTitle(pt.manifesto.eyebrow, T2('Peça por peça,', 'semente por semente.'), pt.manifesto.lines[4], { size: 'h2' }),
     sRows('', pt.compromissos.b.title, pt.compromissos.b.items.map((t) => ({ t }))),
     sCta(T2('Venha', 'conhecer.'), 'Conhecer o protótipo, trazer plástico separado ou conversar sobre uma parceria: combine pelo WhatsApp.', 'Sticker de link aqui ↓'),
   ]);
 }
 // 4 · Cultivo
 {
-  const cul = pt.ciclo.steps.find((x) => x.k === 'cultivo'), fam = pt.participe.tabs.find((x) => x.id === 'familias');
+  const fam = pt.participe.tabs.find((x) => x.id === 'familias'); // the cultivation step lives in the Ciclo highlight
   hl('4-cultivo', 'agua', 'Cultivo', [
-    sTitle('Hidroponia', T2('Cultivar', 'autonomia.'), pt.problema.items[2].v, { art: icon('agua', true) , sm: true }),
-    sTitle(`Etapa ${cul.n}`, cul.title, cul.text, { art: scene('cultivo', true), size: 'h2' }),
+    sTitle('Hidroponia', T2('Cultivar', 'autonomia.'), pt.manifesto.lines[2], { art: icon('agua', true), sm: true }),
+    sTitle('Por que', T2('Cultivar comida', 'ainda é difícil.'), pt.problema.items[2].v, { size: 'h2' }),
     sTitle(pt.compromissos.b.title, T2('O que toca a água', 'é seguro.'), pt.prototipo.blueprint.text, { size: 'h2' }),
     sCta(T2('Quer um sistema', 'de cultivo?'), fam.intro, 'Sticker de link aqui ↓'),
   ]);
 }
 // 5 · Comunidade (founders: original photos, as in feed post 05)
 {
-  const slides = [sTitle(pt.quem.eyebrow, T2('Gente daqui,', 'construindo com gente daqui.'), '', { art: icon('comunidade', true) , sm: true })];
+  const slides = [sTitle(pt.quem.eyebrow, T2('Gente daqui,', 'construindo com gente daqui.'), '', { art: icon('comunidade', true), sm: true })];
   for (const person of pt.quem.people) {
     const ph = await photoURL(person.photo);
     slides.push({ pad: false, css: `.inset{padding:0 90px 340px} .inset .hd{margin-top:-1px;padding-top:44px} .ph{height:1000px;background:url('${ph}') ${person.photoPos ?? '50% 30%'}/cover}
