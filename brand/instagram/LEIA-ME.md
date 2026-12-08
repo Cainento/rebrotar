@@ -14,6 +14,7 @@ Veja `previa-do-perfil.png` para ter a ideia de como o perfil fica com tudo publ
 | `reels/` | Duas capas de reel e o vídeo de abertura com o logo animado |
 | `fixados/` | Painel de 3 posts para fixar no topo do perfil: `1-esquerda.png`, `2-meio.png`, `3-direita.png` (e `painel.png`, a imagem inteira) |
 | `destaques/` | 6 capas de destaque: Ciclo, Protótipo, Oficina, Cultivo, Comunidade, Código aberto |
+| `destaques-stories/` | Os stories que preenchem cada destaque (31 no total), numerados na ordem: Ciclo 7, Protótipo 5, Oficina 5, Cultivo 4, Comunidade 6, Código aberto 4 |
 | `legendas.md` | Legenda, texto alternativo de cada imagem e hashtags de cada post |
 | `src/` | O HTML de cada peça (abra no navegador para ver ou ajustar) |
 
@@ -70,7 +71,11 @@ O Instagram permite no máximo 3 posts fixados, então o painel ocupa todos. O �
 - **Usar um modelo:** salve a imagem no celular, abra como story e coloque o sticker (link, pergunta, quiz) sobre a área tracejada. A área tracejada some quando o sticker fica em cima.
 - **Moldura de bastidores** (`moldura-bastidores.png`, fundo transparente): abra uma foto real como story e adicione a moldura como figurinha de foto, ou monte no Canva/CapCut.
 - **Diário:** escreva sobre as linhas com a ferramenta de texto.
-- **Destaques:** crie cada um só quando houver stories reais para ele (destaque vazio parece abandonado). Ao criar, escolha a capa em `destaques/`. Sugestão de início: **Ciclo** (os slides do post 03 como stories) e **Protótipo**.
+- **Destaques:** cada pasta em `destaques-stories/` enche um destaque. Para montar:
+  1. Publique os stories da pasta como story, na ordem (`01`, `02`…). Pode ser tudo no mesmo dia.
+  2. Nos stories com área tracejada, ponha o sticker de link sobre ela: o site em Oficina e Comunidade, o WhatsApp em Oficina se preferir, e o formulário de famílias (site) em Cultivo.
+  3. No perfil, toque em **+ Novo** (destaques), escolha os stories da pasta, dê o nome (Ciclo, Protótipo, Oficina, Cultivo, Comunidade, Código aberto) e, em **Editar capa**, escolha a imagem da mesma série em `destaques/`.
+  4. Os stories somem do perfil em 24 h, mas ficam no destaque. Fotos e vídeos reais dos bastidores entram depois, no destaque certo (use a `moldura-bastidores`).
 
 ## 5. Regras da marca no Instagram
 

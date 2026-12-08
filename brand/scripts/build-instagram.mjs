@@ -228,6 +228,105 @@ S['reels/capa-ciclo'] = page(1080, 1920, REEL_CSS.replace('color:var(--broto)', 
   <span class="tag mono">Em 30 segundos</span><h1 class="display">Como funciona <span class="layers">o ciclo.</span></h1>
   <div class="foot mono"><span>Rebrotar</span><span class="handle">${HANDLE}</span></div></div>`);
 
+// ---------------- highlight stories ----------------
+// Stories to fill each highlight (1080×1920). Text stays between 250 px from the top and 340 px from the bottom.
+// Copy comes from the site; what doesn't exist yet (workshop runs, harvests) is described as plan, never as result.
+const HL_CSS = `
+.frame{padding:250px 90px 340px}
+.hd{display:flex;align-items:center;gap:20px;font-size:24px;color:var(--broto)}
+.hd svg{width:64px;height:64px} .hd .ct{margin-left:auto;opacity:.8}
+.body{margin-top:auto;margin-bottom:auto;padding:40px 0}
+.kick{display:block;font-size:26px;color:var(--sol);margin-bottom:30px}
+h1{font-size:112px} h2{font-size:84px} .layers{--lp:.05em;--lg:.022em}
+h1 .layers,h2 .layers{display:block}
+.lead{font-size:40px;line-height:1.38;margin-top:40px;opacity:.88}
+.art{width:600px;margin:0 auto 60px} .art.sm{width:340px;margin:0 0 56px}
+.rows{list-style:none;margin-top:50px}
+.rows li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px 20px;padding:30px 0;border-top:3px solid currentColor}
+.rows li:last-child{border-bottom:3px solid currentColor}
+.rows b{font-family:Bricolage;font-weight:800;font-size:50px;letter-spacing:-.03em;line-height:1.02}
+.rows .v{grid-column:1/-1;font-size:31px;line-height:1.36;opacity:.82}
+.rows .t{grid-column:1/-1;font-size:35px;line-height:1.34;font-weight:500}
+.chip{font-family:Mono;font-weight:500;text-transform:uppercase;letter-spacing:.12em;font-size:20px;padding:10px 18px;border-radius:999px;white-space:nowrap}
+.chip.rec{background:var(--solar);color:var(--floresta)} .chip.cert{background:var(--agua);color:var(--floresta)} .chip.soon{background:rgba(195,225,75,.16);color:var(--broto)}
+.slot{margin-top:60px;height:200px;border:4px dashed rgba(195,225,75,.45);border-radius:40px;display:grid;place-items:center;font-size:22px;color:rgba(195,225,75,.75)}
+.note{display:inline-block;margin-top:44px;font-size:22px;padding:16px 26px;border-radius:999px;background:rgba(195,225,75,.12);color:var(--broto)}`;
+const HLS = {};
+const hl = (key, iconKey, label, slides) => slides.forEach((inner, i) => {
+  HLS[`destaques-stories/${key}/${String(i + 1).padStart(2, '0')}`] = page(1080, 1920, HL_CSS + (inner.css ?? ''),
+    `<div class="frame dark grain"${inner.pad === false ? ' style="padding:0"' : ''}>${inner.pre ?? ''}<div class="${inner.pad === false ? 'inset' : 'wrap'}" style="display:flex;flex-direction:column;flex:1">
+      <div class="hd mono">${icon(iconKey, true)}<span>${label}</span><span class="ct">${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}</span></div>
+      <div class="body">${inner.html}</div></div></div>`);
+});
+const T2 = (a, b) => `${a}${b ? ` <span class="layers">${b}</span>` : ''}`;
+const sTitle = (kick, title, lead = '', { art = '', size = 'h1', sm = false } = {}) => ({ html: `${art ? `<div class="art${sm ? ' sm' : ''}">${art}</div>` : ''}${kick ? `<span class="kick mono">${kick}</span>` : ''}<${size} class="display">${title}</${size}>${lead ? `<p class="lead">${lead}</p>` : ''}` });
+const sRows = (kick, title, items, note = '') => ({ html: `${kick ? `<span class="kick mono">${kick}</span>` : ''}<h2 class="display" style="font-size:76px">${title}</h2><ol class="rows">${items.map((it) =>
+  `<li>${it.t ? `<span class="t">${it.t}</span>` : `<b>${it.k}</b>${it.chip ? `<span class="chip ${it.chip[0]}">${it.chip[1]}</span>` : ''}${it.v ? `<span class="v">${it.v}</span>` : ''}`}</li>`).join('')}</ol>${note ? `<span class="note mono">${note}</span>` : ''}` });
+const sCta = (title, lead, slot) => ({ html: `<h2 class="display">${title}</h2><p class="lead">${lead}</p><div class="slot mono">${slot}</div>` });
+
+// 1 · Ciclo
+hl('1-ciclo', 'ciclo', 'Ciclo', [
+  sTitle(pt.ciclo.eyebrow, T2('Do lixo à colheita,', 'e de volta para a comunidade.'), '', { art: icon('ciclo', true) , sm: true }),
+  ...pt.ciclo.steps.map((st) => sTitle(`Etapa ${st.n}`, st.title, st.text, { art: scene(st.k, true), size: 'h2' })),
+  sTitle('O ciclo se replica ↻', T2('Não é', 'uma máquina.'), pt.ciclo.lead),
+]);
+// 2 · Protótipo
+{
+  const p = pt.prototipo;
+  hl('2-prototipo', 'torre', 'Protótipo', [
+    sTitle(p.eyebrow, T2('Começar simples.', 'Aprender rápido.'), p.lead, { art: icon('torre', true) , sm: true }),
+    sTitle(p.honesty.label, T2('A Torre Rebrotar', 'está em desenho.'), p.honesty.text, { size: 'h2' }),
+    sRows('', p.blueprint.title, p.blueprint.parts.map((x) => ({ k: x.label, chip: x.kind === 'rec' ? ['rec', 'Reciclado'] : ['cert', 'Certificado'] })), p.blueprint.note),
+    sRows('', p.measure.title, p.measure.items.map((x) => ({ k: x.k, v: x.v })), `Números reais: ${p.measure.empty}`),
+    sRows(pt.roadmap.eyebrow, pt.roadmap.title, pt.roadmap.steps.map((x) => ({ k: x.k, v: x.v, chip: x.state === 'done' ? ['cert', 'Feito'] : x.state === 'now' ? ['rec', 'Agora'] : null }))),
+  ]);
+}
+// 3 · Oficina
+{
+  const fab = pt.ciclo.steps.find((x) => x.k === 'fabricacao'), prep = pt.ciclo.steps.find((x) => x.k === 'preparo');
+  hl('3-oficina', 'oficina', 'Oficina', [
+    sTitle(pt.visite.eyebrow, T2('A oficina fica', 'em Goianésia.'), pt.visite.text, { art: icon('oficina', true) , sm: true }),
+    sTitle(`Etapa ${prep.n}`, prep.title, prep.text, { art: scene('preparo', true), size: 'h2' }),
+    sTitle(`Etapa ${fab.n}`, T2('Camada', 'por camada.'), fab.text, { art: scene('fabricacao', true), size: 'h2' }),
+    sRows('', pt.compromissos.b.title, pt.compromissos.b.items.map((t) => ({ t }))),
+    sCta(T2('Venha', 'conhecer.'), 'Conhecer o protótipo, trazer plástico separado ou conversar sobre uma parceria: combine pelo WhatsApp.', 'Sticker de link aqui ↓'),
+  ]);
+}
+// 4 · Cultivo
+{
+  const cul = pt.ciclo.steps.find((x) => x.k === 'cultivo'), fam = pt.participe.tabs.find((x) => x.id === 'familias');
+  hl('4-cultivo', 'agua', 'Cultivo', [
+    sTitle('Hidroponia', T2('Cultivar', 'autonomia.'), pt.problema.items[2].v, { art: icon('agua', true) , sm: true }),
+    sTitle(`Etapa ${cul.n}`, cul.title, cul.text, { art: scene('cultivo', true), size: 'h2' }),
+    sTitle(pt.compromissos.b.title, T2('O que toca a água', 'é seguro.'), pt.prototipo.blueprint.text, { size: 'h2' }),
+    sCta(T2('Quer um sistema', 'de cultivo?'), fam.intro, 'Sticker de link aqui ↓'),
+  ]);
+}
+// 5 · Comunidade (founders: original photos, as in feed post 05)
+{
+  const slides = [sTitle(pt.quem.eyebrow, T2('Gente daqui,', 'construindo com gente daqui.'), '', { art: icon('comunidade', true) , sm: true })];
+  for (const person of pt.quem.people) {
+    const ph = await photoURL(person.photo);
+    slides.push({ pad: false, css: `.inset{padding:0 90px 340px} .inset .hd{margin-top:-1px;padding-top:44px} .ph{height:1000px;background:url('${ph}') ${person.photoPos ?? '50% 30%'}/cover}
+      .body{margin-top:0;padding-top:30px} blockquote{font-family:Bricolage;font-weight:700;font-size:46px;line-height:1.16;letter-spacing:-.02em;margin-top:28px;color:var(--broto)}`,
+      pre: '<div class="ph"></div>', html: `<span class="kick mono">${person.role}</span><h2 class="display">${person.name}</h2><blockquote>“${person.quote}”</blockquote>` });
+  }
+  slides.push(sRows('', pt.compromissos.a.title, pt.compromissos.a.items.map((t) => ({ t }))));
+  slides.push(sRows(pt.quem.you.title, 'Três jeitos de participar', pt.participe.tabs.map((x) => ({ k: x.label, v: x.intro }))));
+  slides.push(sCta(T2('Escolha por onde', 'entrar.'), pt.participe.lead, 'Sticker de link aqui ↓'));
+  hl('5-comunidade', 'comunidade', 'Comunidade', slides);
+}
+// 6 · Código aberto
+{
+  const a = pt.aberto;
+  hl('6-codigo-aberto', 'aberto', 'Código aberto', [
+    sTitle(a.eyebrow, T2('Se funciona,', 'o conhecimento não fica trancado.'), a.lead, { art: icon('aberto', true), size: 'h2' , sm: true }),
+    sRows('', 'O que vamos publicar', a.files.map((f) => ({ k: f.title, v: `${f.k} · ${f.v}`, chip: ['soon', a.soon] }))),
+    sTitle('Uma rede', T2('Uma rede,', 'não uma franquia.'), a.network.text, { size: 'h2' }),
+    sTitle('Licenças', T2('Aberto também', 'no papel.'), a.license, { size: 'h2' }),
+  ]);
+}
+
 // ---------------- pinned triptych ----------------
 // One 3240×1440 canvas cut into three 3:4 posts. Pinned side by side at the top of the profile they read as one image.
 // Text keeps the feed margins inside each third (never crosses a seam); only the printed terrain runs across all three.
@@ -269,7 +368,7 @@ const PIN = { 'fixados/painel': page(PW, H, `
 // ---------------- render ----------------
 const only = process.argv[2] ?? '';
 // JPEG (q92): Instagram re-encodes uploads as JPEG anyway, and PNG bloats on the grain texture
-await render({ ...F, ...S, ...PIN }, { out: OUT, src: path.join(OUT, 'src'), only, transparent: ['stories/moldura-bastidores'], scale: 2 });
+await render({ ...F, ...S, ...HLS, ...PIN }, { out: OUT, src: path.join(OUT, 'src'), only, transparent: ['stories/moldura-bastidores'], scale: 2 });
 // cut the triptych into the three posts (left → right)
 const PINNED = ['fixados/1-esquerda', 'fixados/2-meio', 'fixados/3-direita'];
 if (!only || 'fixados/painel'.includes(only)) {
